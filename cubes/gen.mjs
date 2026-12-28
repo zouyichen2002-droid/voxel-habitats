@@ -69,7 +69,7 @@ swap('pt.on = false; pt.near = null; ui();', 'pt.near = null; ui();');
 swap('else C.azT -= dx * .006;', 'else { const s = cam.right * 2 / innerWidth, a = -dx * s, b = -dy * s / Math.sin(C.el), sa = Math.sin(C.az), ca = Math.cos(C.az); shift(ca * a + sa * b, -sa * a + ca * b); const [x, y, z] = aim(0); C.at.set(x, C.at.y, z); }');
 swap("if (ptr.size === 2) {", "if (btn === 2) { drag = 99; C.az = C.azT -= dx * .006; TILT = clamp(TILT + dy * .003, .5, 1.35); p[0] = e.clientX; p[1] = e.clientY; return; } if (ptr.size === 2) {");
 swap("ptr.set(e.pointerId, [e.clientX, e.clientY]); drag = 0;", "ptr.set(e.pointerId, [e.clientX, e.clientY]); drag = 0; btn = e.button; pt.dn = 1;"); swap("const up = e => {", "const up = e => { pt.dn = 0;"); swap('const ptr = new Map(); let drag = 0;', 'const ptr = new Map(); let drag = 0, btn = 0;');
-swap('te = lerp(LK.el, LK.elDive, w);', 'te = TILT;'); swap('let T = 0, dived', 'const TOP = 2.3; let TILT = LK.el, T = 0, dived');
+swap('te = lerp(LK.el, LK.elDive, w);', 'te = TILT;'); swap('let T = 0, dived', 'const TOP = cube(CFG).top ?? 2.3; let TILT = LK.el, T = 0, dived');
 swap('C.hT = clamp(C.hT * f, 2.4, 14);', 'C.hT = clamp(C.hT * f, 2.2, OVER());');
 swap('const p = highAt(cx, cy) || poolAt(...hit, -.12); going = null; p ? enter(p) : walkTo(...hit, up); ui(); }', 'const p = highAt(cx, cy) || poolAt(...hit, -.12); if (p) enter(p); else { pt.sx = cx; pt.sy = cy; finger(.016); if (lvl(pt.x, pt.z) > height(pt.x, pt.z)) { rip(pt.x, pt.z, 1.4); splash(.18, 1400, .12); } } ui(); }');
 swap("function tap(cx, cy) { stay(); if (focus) return touch(cx, cy);", "function tap(cx, cy) { stay(); if (focus) return touch(cx, cy); if (C.h > FARH) { const [x, z] = under(cx, cy); fly(...UV(x, z)); return; }");

@@ -1,0 +1,5 @@
+import { join } from '../../engine/coast.js'; import { zone } from '../base.js'; import { common } from '../life/common.js';
+import { A } from './all.js';
+const N = [['gully', '雨水冲沟'], ['drill', '钻孔剖面'], ['steam', '冒热气的裂缝'], ['tuff', '凝灰岩山'], ['crater', '火山口'], ['tube', '熔岩洞'], ['moss', '苔藓熔岩']], M = [['lichen', '地衣石面'], ['pool', '停机坪的雨水'], ['willow', '第一棵柳'], ['soil', '新土剖面'], ['colony', '海鸥的绿地'], ['lava', '光秃的熔岩'], ['burrow', '崖边的鸟']], F = [['spit', '北边的沙嘴'], ['sandwort', '海滨的沙丘草'], ['drift', '漂来的东西'], ['seal', '海豹滩'], ['boulder', '圆石滩'], ['under', '水下的新礁石'], ['cliff', '浪啃的崖']];
+const mk = (L, r) => L.map(([id, name], k) => { const q = A[id], z = q ? q.Z(id, name, r, k) : zone(id, name, r, k, {}); z.notes = q ? q.notes.map(n => n.slice(0, 5)) : []; z.life = function* (L) { common(L); if (q) yield* q.life(L); }; return z; });
+join([mk(N, 0), mk(M, 1), mk(F, 2)], ['colony', 'soil', 'willow', 'lava', 'crater', 'tuff', 'steam', 'cliff', 'burrow', 'under', 'boulder', 'seal', 'drift', 'sandwort', 'spit', 'lichen', 'pool', 'gully', 'drill', 'tube', 'moss']);
