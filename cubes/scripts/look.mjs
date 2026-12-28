@@ -2,6 +2,7 @@
 //   node engine/scripts/look.mjs <场景> <地块,地块> [选项…]
 //   选项：spots=1（把每处能凑近看的地方也照一张，默认 1）  dial=.8  mood=night  h=9（站着时镜头高度）  at=u,v;u,v（另外站到这些坐标照）
 //         ui=1（把按钮和字也拍进去）  run=2（每张前先走几秒）  js="…"（照完以后跑的脚本，可以用 ev shot sleep mouse log；shot('x.jpg') 存到场景的 shots/ 里）
+//         far=1 full=1（只看全景，不等近处铺完，十几秒）
 //         full=1（铺全部二十一块，量帧时间）  size=960x640  out=名字  igpu=1（用核显）
 import { spawn, execFileSync } from 'node:child_process'; import { writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; import path from 'node:path'; import os from 'node:os'; import { slot } from '../../engine/scripts/slot.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), [scene, zs, ...rest] = process.argv.slice(2), o = Object.fromEntries(rest.map(a => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)])), zones = (zs || '').split(',').filter(Boolean), [w, h] = (o.size || '960x640').split('x').map(Number);
@@ -22,7 +23,7 @@ await s('Page.navigate', { url: o.file ? 'file:///' + path.join(root, 'cubes/dis
 const tag = o.out || zones[0] || 'full', list = [];
 try {
   if (ok) {
-    await ev('__G.auto=false; __G.finish(); 1'); if (!o.ui) await ev("document.head.insertAdjacentHTML('beforeend','<style>.sl,.mk,#place,#act,#tip,#load,#intro{display:none!important}</style>');1"); console.log(`铺好用了 ${((Date.now() - t0) / 1000).toFixed(1)} 秒，${await ev('(__G.total/1e4).toFixed(0)')} 万块`);
+    await ev('__G.auto=false; '+(o.far?'':'__G.finish();')+' 1'); if (!o.ui) await ev("document.head.insertAdjacentHTML('beforeend','<style>.sl,.mk,#place,#act,#tip,#load,#intro{display:none!important}</style>');1"); console.log(`铺好用了 ${((Date.now() - t0) / 1000).toFixed(1)} 秒，${await ev('(__G.total/1e4).toFixed(0)')} 万块`);
     if (o.dial !== undefined) await ev(`__G.dial(${o.dial})`); if (o.mood) await ev(`__G.setMood(${JSON.stringify(o.mood)})`);
     const run = Math.round((+o.run || 1.2) * 60), pic = async (label, js) => { const e = await ev(js); if (typeof e === 'string' && e.startsWith('ERR')) { console.log(label, e); return; } const n = `_${tag}_${list.length}.jpg`; await snap(n); list.push([n, label]); };
     await ev('for (const z of __G.ZONES) if (z.ready) { z.mat.uniforms.uGrow.value = 1; z.shown = true; } __G.U.uIntro.value = 1; __G.sim(200); 1');

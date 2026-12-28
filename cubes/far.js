@@ -1,11 +1,13 @@
 // 远景：还没铺的地、还有全景，都用 17.5 厘米的大方块画。地图边上再砌一圈土，看着像切下来的一块
-import * as THREE from 'three'; import { K, S, toTiles } from './splat.js'; import { CELL, NU, NV, U0, V0, ZW } from '../engine/grid.js'; import { XZ, UV } from '../engine/coast.js'; import { rnd3 } from './vox.js'; import { CFG } from '../engine/cfg.js';
+import * as THREE from 'three'; import { K, S, toTiles } from './splat.js'; import { CELL, NU, NV, U0, V0, ZW } from '../engine/grid.js'; import { XZ, UV } from '../engine/coast.js'; import { rnd3 } from './vox.js'; import { CFG } from '../engine/cfg.js'; import { cube } from './settings.js';
 const Q = .70710678; export const B = CELL * 5, W = NU / 5, L = NV / 5, IN = 4, RIM = IN * B; // RIM：地图四边往里切掉多少米
 export const FAR = {}; const n = W * L;
+const sets = []; export const use = i => Object.assign(FAR, sets[i]); // 同一片地在不同年份的样子：地面高低和水位都一样，只有颜色和地上的东西不一样
 export async function load(b64) {
   const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), d = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), un = (o, two) => { const a = two ? new Int16Array(n) : new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = (two ? d[o + i] | d[o + n + i] << 8 : d[o + i]) + (i % W ? a[i - 1] : 0); return a; };
-  Object.assign(FAR, { g: un(0, 1), t: un(n * 2, 1), l: un(n * 4, 1), c: [un(n * 6), un(n * 7), un(n * 8)] }); 
-  const o = n * 9, m = d[o] | d[o + 1] << 8 | d[o + 2] << 16, X = FAR.x = new Map(); let a = 0; for (let i = 0, q = o + 4; i < m; i++) { a += d[q + i] | d[q + m + i] << 8; X.set(a * 256 + d[q + m * 2 + i], d[q + m * 3 + i] | d[q + m * 4 + i] << 8); }
+  const F = {}; Object.assign(F, { g: un(0, 1), t: un(n * 2, 1), l: un(n * 4, 1), c: [un(n * 6), un(n * 7), un(n * 8)] }); 
+  const o = n * 9, m = d[o] | d[o + 1] << 8 | d[o + 2] << 16, X = F.x = new Map(); let a = 0; for (let i = 0, q = o + 4; i < m; i++) { a += d[q + i] | d[q + m + i] << 8; X.set(a * 256 + d[q + m * 2 + i], d[q + m * 3 + i] | d[q + m * 4 + i] << 8); }
+  if (sets.length) { F.g = sets[0].g; F.l = sets[0].l; } sets.push(F); use(0);
 }
 const at = (u, v) => Math.min(L - 1, Math.max(0, Math.floor((v - V0) / B))) * W + Math.min(W - 1, Math.max(0, Math.floor((u - U0) / B)));
 export const ground = (x, z) => { const h = FAR.g[at(...UV(x, z))]; return h < -9000 ? CFG.floor : h / 100; };
@@ -19,7 +21,7 @@ export function* zoneFar(z, mat) {
   let nn = 0; for (const [q, col] of FAR.x) { if (++nn % 20000 === 0) yield; const j = q % 256 - 64, a = Math.floor(q / 256), i = a % W, v = (a - i) / W; if (i < i0 || i >= i0 + k || v < j0 || v >= j0 + k || i < IN || v < IN || i >= W - IN || v >= L - IN) continue; let bit = 0; [[1, 1], [-1, 2], [256e-9, 4], [-256e-9, 8], [W, 16], [-W, 32]].forEach(([d, b]) => { const e = Math.abs(d) < 1 ? q + Math.sign(d) : q + d * 256; if (!FAR.x.has(e)) bit |= b; }); const t = 1 + (rnd3(i, j, v) - .5) * .22; put(c, U0 + (i + .5) * B, (j + .5) * B, V0 + (v + .5) * B, B, (col >> 10 & 31) * 8.2 * t, (col >> 5 & 31) * 8.2 * t, (col & 31) * 8.2 * t, bit, 14, .85); }
   return yield* mesh(c, mat);
 }
-const EARTH = CFG.id === 'cave' ? [[128, 116, 100], [96, 88, 80]] : CFG.id === 'vent' ? [[70, 72, 80], [46, 48, 58]] : [[126, 98, 68], [88, 70, 56]];
+const EARTH = cube(CFG).earth || [[126, 98, 68], [88, 70, 56]];
 export function* skirt(mat) {
   let lo = 1e9; for (const h of FAR.g) if (h > -9000) lo = Math.min(lo, h); const s = B / 2, base = Math.floor(lo / 100 / s) - 2, c = cloud(), a0 = U0 + RIM, a1 = U0 + W * B - RIM, b0 = V0 + RIM, b1 = V0 + L * B - RIM;
   const col = (u, v, iu, iv, bit) => { const h = FAR.g[at(iu, iv)]; const top = Math.floor((h < -9000 ? CFG.floor : h / 100) / s); for (let y = top; y >= base; y--) { const d = (top - y) * s, r = rnd3(Math.round(u / s), y, Math.round(v / s)), t = Math.min(1, d * .8 + (r - .5) * .3), k = (.9 + r * .2) * (y % 5 ? 1 : .92); put(c, u, (y + .5) * s - .03, v, s, ...[0, 1, 2].map(q => (EARTH[0][q] + (EARTH[1][q] - EARTH[0][q]) * Math.max(0, t)) * k), bit | (y === top ? 4 : 0), 14, .85); } };

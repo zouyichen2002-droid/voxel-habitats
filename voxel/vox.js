@@ -18,7 +18,7 @@ const W = 2048, key = (i, j, k, l) => ((j * W + k) * W + i) * 64 + l, NB = [[1, 
 const cover = (f, o, s, put) => {
   const a = f[o + 9] * .8, b = f[o + 10] * .8, n = Math.ceil(a * 2 / (s * .8)), m = Math.ceil(b * 2 / (s * .8)), tx = f[o + 6], ty = f[o + 7], tz = f[o + 8], nx = f[o + 3], ny = f[o + 4], nz = f[o + 5], bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx, e = s * .3; // 往里收一点，免得贴着格子边的面两边都占
   if (!Number.isFinite(f[o] + f[o + 1] + f[o + 2] + bx + by + bz + tx + ty + tz)) return; // 有的模型里混着坏的一片，原来画不出来，这里也跳过
-  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const p = n ? (i / n * 2 - 1) * a : 0, q = m ? (j / m * 2 - 1) * b : 0; if (n && m && (p / a) ** 2 + (q / b) ** 2 > 1.35) continue; put(f[o] + tx * p + bx * q - nx * e, f[o + 1] + ty * p + by * q - ny * e, f[o + 2] + tz * p + bz * q - nz * e); }
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const p = n ? (i / n * 2 - 1) * a : 0, q = m ? (j / m * 2 - 1) * b : 0; if (n && m && n + m > 2 && (p / a) ** 2 + (q / b) ** 2 > 1.35) continue; put(f[o] + tx * p + bx * q - nx * e, f[o + 1] + ty * p + by * q - ny * e, f[o + 2] + tz * p + bz * q - nz * e); }
 };
 const row = (c, x, y, z, s, r, g, b, a, k, sway, ao, w0, w1, bit, v0 = 0, v1 = 0) => { c.w0 = w0; c.w1 = w1; const i = c.n; c.push(x, y, z, 0, 1, 0, c.t[0], 0, c.t[1], s / 2, s / 2, r, g, b, a, k, sway); c.f[i * S + 17] = ao; if (c.mask.length <= i) { const m = new Uint8Array(c.mask.length * 2); m.set(c.mask); c.mask = m; const v = new Uint8Array(m.length * 2); v.set(c.vis); c.vis = v; } c.mask[i] = bit; c.vis[i * 2] = v0; c.vis[i * 2 + 1] = v1; };
 const fresh = (n, t) => { const c = new Cloud(n); c.mask = new Uint8Array(n); c.vis = new Uint8Array(n * 2); c.t = t; return c; };

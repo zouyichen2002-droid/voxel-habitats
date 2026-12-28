@@ -1,7 +1,8 @@
 // 纯方块版的网页，版面和字照《潮池》方块版：奶白纸片、点阵字、右上小地图、右下竖着的滑杆
+import { cube } from './settings.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export function page(cfg, local, font) {
-  const d = cfg.dial, dark = cfg.id === 'cave' || cfg.id === 'vent';
+  const d = cfg.dial, dark = !!cube(cfg).dark;
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>

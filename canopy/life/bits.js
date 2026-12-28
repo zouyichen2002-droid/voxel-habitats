@@ -1,0 +1,12 @@
+// 几样反复用到的小道具：一片能被吃掉的叶子、一群绕着走的跳虫、镜子里漂的小点。
+import { K, noise, rr, lerp } from '../base.js';
+import { part, grp, seg, size, show } from './tool.js';
+import { spring, pen, blob, pt3, line3, legs } from './bugs.js';
+// 一片叶子，eat(k) 从边上和洞里慢慢没掉；叶脉留着
+export function leafpad(L, g, x0, z0, W, l, col, vein, y = .10, gy = () => 0) { const mk = (V) => part(L, g, q => { for (let z = -l; z < l; z += .036) for (let x = -W; x < W; x += .036) { const w = W * Math.pow(Math.max(0, Math.cos(z / l * 1.57)), .75); if (Math.abs(x) > w) continue; const v = Math.abs(x) < .025 || Math.abs((((z - Math.abs(x) * .7) / .15) % 1 + 1) % 1 - .5) < .10; if (v !== V) continue; q.push(x0 + x, gy(x0 + x, z0 + z) + y + (V ? .01 : 0), z0 + z, 0, 1, 0, 1, 0, 0, .022, .022, ...(v ? vein : col), 0, K.BODY, 0); } }, 1024); const M = mk(false); const V = mk(true), S = M.geometry.attributes, P = S.aPos.array, A = S.aS.array, s0 = A.slice(), n = S.aS.count, T = Array.from({ length: n }, (_, i) => noise(P[i * 3] * 6, 1, P[i * 3 + 2] * 6)); let last = -1; return { m: M, v: V, eat(k) { if (Math.abs(k - last) < .008) return; last = k; for (let i = 0; i < n; i++) { const s = 1 - seg(k, T[i] * .9, T[i] * .9 + .1); A[i * 4] = s0[i * 4] * s; A[i * 4 + 1] = s0[i * 4 + 1] * s; } S.aS.needsUpdate = true; } }; }
+// n 只跳虫绕着圈走，go(E, f)：f 从 0 到 1 一只只出来
+export function herd(L, g, n, s, R, cols, up = .02) { const o = Array.from({ length: n }, (_, i) => { const q = spring(L, s, cols[i % cols.length]); g.add(q); q.i = i; q.a = i * 2.4; q.r = R * (.3 + .7 * Math.sqrt((i + .5) / n)); return q; }); return (E, f = 1, x = 0, z = 0) => { for (const q of o) { const a = q.a + E.t * .10 * (q.i % 2 ? 1 : -1); q.position.set(x + Math.cos(a) * q.r, up, z + Math.sin(a) * q.r * .8); q.rotation.y = -a + (q.i % 2 ? 0 : 3.14) + .2 * Math.sin(E.t * 2 + q.i); size(q, Math.max(0, Math.min(1, f * n - q.i))); legs(q, E.t * 5 + q.i); } }; }
+// 镜子里的一颗颗小点。cols[i % n]，返回数组，自己每帧挪
+export const dots = (L, g, n, r, cols, z = .02) => Array.from({ length: n }, (_, i) => { const o = grp(g, 0, 0, z); part(L, o, q => pen(q).blob(0, 0, r, r, cols[i % cols.length], 0, Math.max(.006, r * .55)), 12); o.i = i; return o; });
+// 一把小土粒，贴地的一堆
+export const heap = (L, g, x, z, R, n, cols, r = .035, H = .10) => part(L, g, q => { for (let i = 0; i < n; i++) { const f = Math.sqrt((i + .5) / n), a = i * 2.4; blob(q, x + Math.cos(a) * f * R, .02 + H * (1 - f), z + Math.sin(a) * f * R * .8, r * rr(.8, 1.3), r, r * rr(.8, 1.2), cols[i % cols.length], r * .55); } }, 1024);

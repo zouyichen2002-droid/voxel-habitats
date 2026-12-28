@@ -13,3 +13,4 @@ shots/
 /cubes/scripts/hand.mjs
 _test*.mjs
 __pycache__/
+/GUIDE-小方块.md

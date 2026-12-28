@@ -1,7 +1,7 @@
 // 打成单个网页，三维库和字体都内嵌，双击就能打开：node scripts/build.mjs [场景]  →  cubes/dist/<场景>.html
-import { writeFile, mkdir, readFile } from 'node:fs/promises'; import { fileURLToPath, pathToFileURL } from 'node:url'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { bundle } from './bundle.mjs'; import { page } from '../page.mjs';
+import { writeFile, mkdir, readFile } from 'node:fs/promises'; import { fileURLToPath, pathToFileURL } from 'node:url'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { bundle } from './bundle.mjs'; import { page } from '../page.mjs'; import { ALL } from '../scenes.mjs';
 // 各个场景共用一份设置（engine/cfg.js），放在一个进程里会互相盖掉，所以一处一个进程
-if (!process.argv[2]) { const c = await Promise.all(['mangrove', 'bog', 'cave', 'vent', 'mono', 'fens'].map(s => new Promise(r => spawn(process.execPath, [fileURLToPath(import.meta.url), s], { stdio: 'inherit' }).on('close', r)))); process.exit(c.some(Boolean) ? 1 : 0); }
+if (!process.argv[2]) { const c = await Promise.all(ALL.map(s => new Promise(r => spawn(process.execPath, [fileURLToPath(import.meta.url), s], { stdio: 'inherit' }).on('close', r)))); process.exit(c.some(Boolean) ? 1 : 0); }
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), F = path.join(root, 'node_modules/@fontsource/fusion-pixel-10px-proportional-sc'), all = [process.argv[2]]; await mkdir(path.join(here, '../dist'), { recursive: true });
 const lic = await readFile(path.join(root, 'node_modules/three/LICENSE'), 'utf8'), ofl = await readFile(path.join(F, 'LICENSE'), 'utf8'), font = 'data:font/woff2;base64,' + (await readFile(path.join(F, 'files/fusion-pixel-10px-proportional-sc-latin-400-normal.woff2'))).toString('base64');
 await Promise.all(all.map(async s => {

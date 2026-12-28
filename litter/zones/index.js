@@ -1,0 +1,26 @@
+import { join } from '../../engine/coast.js';
+import log, { notes as N_log, life as L_log } from './log.js';
+import caps, { notes as N_caps, life as L_caps } from './caps.js';
+import tulip, { notes as N_tulip, life as L_tulip } from './tulip.js';
+import acorn, { notes as N_acorn, life as L_acorn } from './acorn.js';
+import roll, { notes as N_roll, life as L_roll } from './roll.js';
+import rock, { notes as N_rock, life as L_rock } from './rock.js';
+import bank, { notes as N_bank, life as L_bank } from './bank.js';
+import under, { notes as N_under, life as L_under } from './under.js';
+import cords, { notes as N_cords, life as L_cords } from './cords.js';
+import lace, { notes as N_lace, life as L_lace } from './lace.js';
+import den, { notes as N_den, life as L_den } from './den.js';
+import mill, { notes as N_mill, life as L_mill } from './mill.js';
+import seam, { notes as N_seam, life as L_seam } from './seam.js';
+import seep, { notes as N_seep, life as L_seep } from './seep.js';
+import roots, { notes as N_roots, life as L_roots } from './roots.js';
+import myco, { notes as N_myco, life as L_myco } from './myco.js';
+import arb, { notes as N_arb, life as L_arb } from './arb.js';
+import shoot, { notes as N_shoot, life as L_shoot } from './shoot.js';
+import worm, { notes as N_worm, life as L_worm } from './worm.js';
+import crumb, { notes as N_crumb, life as L_crumb } from './crumb.js';
+import clay, { notes as N_clay, life as L_clay } from './clay.js';
+const Z = { log, caps, tulip, acorn, roll, rock, bank, under, cords, lace, den, mill, seam, seep, roots, myco, arb, shoot, worm, crumb, clay }, N = { log: N_log, caps: N_caps, tulip: N_tulip, acorn: N_acorn, roll: N_roll, rock: N_rock, bank: N_bank, under: N_under, cords: N_cords, lace: N_lace, den: N_den, mill: N_mill, seam: N_seam, seep: N_seep, roots: N_roots, myco: N_myco, arb: N_arb, shoot: N_shoot, worm: N_worm, crumb: N_crumb, clay: N_clay }, F = { log: L_log, caps: L_caps, tulip: L_tulip, acorn: L_acorn, roll: L_roll, rock: L_rock, bank: L_bank, under: L_under, cords: L_cords, lace: L_lace, den: L_den, mill: L_mill, seam: L_seam, seep: L_seep, roots: L_roots, myco: L_myco, arb: L_arb, shoot: L_shoot, worm: L_worm, crumb: L_crumb, clay: L_clay };
+const ids = [['log','caps','tulip','acorn','roll','rock','bank'],['under','cords','lace','den','mill','seam','seep'],['roots','myco','arb','shoot','worm','crumb','clay']];
+for (const k in Z) { Z[k].notes = N[k].map(n => n.slice(0, 5)); Z[k].life = F[k]; }
+join(ids.map(r => r.map(k => Z[k])), ['acorn', 'den', 'log', 'caps', 'rock', 'tulip', 'worm', 'lace', 'mill', 'shoot', 'myco', 'roll', 'cords', 'under', 'seam', 'roots', 'arb', 'crumb', 'bank', 'seep', 'clay']);

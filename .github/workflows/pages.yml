@@ -1,4 +1,4 @@
-# Tests all six habitats, builds the single-file pages and publishes them as the GitHub Pages site.
+# Tests all the habitats, builds the single-file pages and publishes them as the GitHub Pages site.
 name: Deploy to GitHub Pages
 
 on:

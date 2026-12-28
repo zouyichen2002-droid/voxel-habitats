@@ -1,0 +1,43 @@
+// 河狸塘自己的零件：镜子里的笔、河狸、几种鸟、小蛙、一口气能摆好多个的小东西
+import { K, rr, rnd, lerp, clamp, mix, noise, m, XZ, height } from '../base.js';
+import { G, strand, bird } from '../../engine/life/kit.js';
+import { act, part, glowing, grp, show, seg, wave } from './tool.js';
+import { pen, pt3 } from './cast.js';
+const B = K.BODY;
+export const gl = (L, g, f, k = .74) => glowing(L, g, q => f(pen(q), q), k);
+// 镜子：R 半径，dx 往右、dy 往上挪多少
+export const LN = (make, dx = .32, dy = .16, col = [46, 62, 54], R = .30, D = .45) => ({ R, dx, dy, D, col, make });
+export const put = (o, x, y, z, ry) => { const g = o.g || o.root || o; g.position.set(x, y, z); if (ry !== undefined) g.rotation.y = ry; return o; };
+export const kids = (L, g, n, f, cap = 128) => Array.from({ length: n }, (_, i) => { const o = grp(g); part(L, o, q => f(q, i), cap); o.i = i; return o; });
+// 一小撮草叶、棍子：沿折线画
+export const line = (q, P, w, c, st) => strand(q, P, w, c, B, st || Math.max(.006, w * .9));
+export const ball = (q, x, y, z, a, b, c, col, sp) => q.in(x, y, z).ball(a, b, c, m(col, col.map(v => v * .84)), sp || Math.max(.006, Math.min(a, b, c) * .4)).out();
+export const twig = (L, g, l, r = .022, c = [214, 180, 122], leaf) => { const o = grp(g); part(L, o, q => { line(q, [[-l / 2, 0, 0], [0, .02, 0], [l / 2, 0, 0]], r, c); if (leaf) for (let i = 0; i < 9; i++) { const x = -l * .3 + i * l * .09, e = i % 2 ? 1 : -1; for (let j = 0; j < 5; j++) pt3(q, x + rr(-.02, .02), .02 + j * .006, e * (.03 + j * .017), .018, [96 + j * 8, 156, 70], [0, 1, .2]); } }, 512); return o; };
+export const leafm = (L, g, c, s = .12) => { const o = grp(g); part(L, o, q => { for (let i = 0; i < 90; i++) { const f = Math.sqrt((i + .5) / 90), a = i * 2.4, x = Math.cos(a) * f * s, z = Math.sin(a) * f * s * .6 * (1 - .4 * Math.abs(Math.cos(a) * f)), k = Math.abs(z) < s * .07 ? 1.25 : rr(.88, 1.1); q.push(x, .004, z, 0, 1, 0, 1, 0, 0, s * .13, s * .11, ...c.map(v => v * k), 0, B, 0); } line(q, [[-s, .004, 0], [-s * 1.4, .006, 0]], s * .06, c.map(v => v * .7)); }, 256); return o; };
+export const egg = (L, g, r, c, k = 1) => { const o = grp(g); part(L, o, q => ball(q, 0, r * k, 0, r, r * k, r, c), 256); return o; };
+export const dust = (L, g, n, col, r = .014) => kids(L, g, n, (q, i) => { for (let j = 0; j < 4; j++) pt3(q, rr(-r, r), rr(-r, r) * .6, rr(-r, r), r * .8, typeof col === 'function' ? col(i) : col); }, 16);
+export const drip = (L, g, n, c = [170, 214, 222]) => kids(L, g, n, q => { for (let j = 0; j < 3; j++) pt3(q, 0, -j * .02, 0, .012 - j * .002, c); }, 8);
+// 河狸：头朝 +z，脚在 y = 0。s 身长（不算尾巴）
+export function beaver(L, s = .6, c = [132, 88, 54], d = [100, 66, 42]) {
+  const g = G(), sp = s * .045; g.body = grp(g); part(L, g.body, q => { q.in(0, s * .24, -s * .05, 0, -.12).ball(s * .23, s * .23, s * .42, m(c, d), sp).out(); q.in(0, s * .26, -s * .26).ball(s * .25, s * .24, s * .24, m(d, c), sp).out(); for (const e of [-1, 1]) ball(q, e * s * .15, s * .05, -s * .22, s * .06, s * .05, s * .13, [72, 58, 48], sp); }, 2048);
+  g.head = grp(g, 0, s * .33, s * .32); part(L, g.head, q => { q.in(0, 0, s * .08).ball(s * .15, s * .14, s * .19, m(c.map(v => v * 1.08), c), sp).out(); ball(q, 0, -s * .03, s * .25, s * .085, s * .07, s * .06, [168, 124, 82], sp * .7); pt3(q, 0, s * .025, s * .315, s * .032, [40, 30, 28], [0, .4, 1]); for (const e of [-1, 1]) { ball(q, e * s * .125, s * .10, s * .0, s * .035, s * .035, s * .022, d, sp * .6); pt3(q, e * s * .115, s * .045, s * .185, s * .024, [18, 14, 14], [e, .4, .6]); q.push(e * s * .018, -s * .085, s * .30, 0, 0, 1, 0, 1, 0, s * .030, s * .016, 240, 146, 50, 0, B, 0); } }, 1024);
+  g.tail = grp(g, 0, s * .10, -s * .44); part(L, g.tail, q => { for (let i = 0; i < 190; i++) { const f = Math.sqrt((i + .5) / 190), a = i * 2.4, x = Math.cos(a) * f * s * .13, z = -s * .22 + Math.sin(a) * f * s * .24, k = (Math.round(x / s * 40) + Math.round(z / s * 40)) % 2 ? 1.16 : .9; q.push(x, 0, z, 0, 1, 0, 1, 0, 0, s * .022, s * .020, 84 * k, 74 * k, 70 * k, 0, B, 0); } }, 256);
+  g.paws = [-1, 1].map(e => { const o = grp(g, e * s * .11, s * .20, s * .22); part(L, o, q => { line(q, [[0, 0, 0], [e * s * .02, -s * .06, s * .10], [-e * s * .03, -s * .05, s * .17]], s * .035, d); }, 128); return o; }); g.s = s; return g;
+}
+// 小鸟：back 背、belly 肚子、cap 头顶、throat 喉咙
+export const songbird = (L, o = {}) => bird(L.mesh, { k: 1.5, len: .12, w: .032, h: .033, leg: .024, tail: .055, tilt: .45, nk: [.018, .012], r: .0195, bill: .016, sp: .0074, billC: [40, 36, 34], legC: [70, 60, 54], span: .13, chord: .048, ...o });
+export const CHICK = { back: [150, 146, 132], back2: [106, 106, 104], belly: [236, 224, 196], throat: [34, 32, 34], cap: [30, 28, 32], tail: .06, bill: .010 };
+export const TSWAL = { back: [40, 96, 150], back2: [30, 54, 86], belly: [244, 244, 240], throat: [246, 246, 242], cap: [34, 88, 142], tail: .05, bill: .009, tilt: .5 };
+export const PILE = { k: 2.1, len: .16, w: .036, h: .038, tail: .10, tilt: 1.05, nk: [.05, .02], r: .022, bill: .042, back: [40, 38, 42], back2: [28, 28, 32], belly: [44, 42, 46], throat: [236, 232, 224], cap: [216, 44, 34], billC: [92, 92, 90] };
+export const HAIRY = { k: 1.6, tilt: 1.05, bill: .030, back: [40, 40, 42], back2: [236, 234, 226], belly: [240, 238, 230], throat: [240, 238, 230], cap: [30, 30, 32] };
+export const CREEP = { k: 1.6, tilt: 1.1, bill: .026, back: [142, 108, 78], back2: [104, 78, 58], belly: [240, 238, 230], throat: [240, 238, 232], cap: [128, 98, 72], tail: .075 };
+export const YELLOW = { back: [150, 156, 70], back2: [110, 116, 62], belly: [246, 214, 74], throat: [246, 210, 62], cap: [160, 160, 72] };
+export const WREN = { back: [134, 92, 58], back2: [96, 66, 44], belly: [214, 178, 138], throat: [216, 190, 156], cap: [116, 80, 52], tilt: .3 };
+// 坐着的小蛙，不带眼罩：c 背，b 肚皮
+export function frogm(L, s, c = [104, 146, 62], b = [232, 230, 178], drum = .05, lip) { const g = G(), sp = s * .05, y = s * .17; g.body = grp(g); part(L, g.body, a => { a.in(0, y, -s * .05, 0, -.30).ball(s * .25, s * .17, s * .38, 0, sp, (x, v, z) => v < -.35 ? m(b) : Math.abs(x) > .60 && Math.abs(x) < .76 && v > .2 ? m(c.map(q => q * 1.25)) : noise(x * 4, v * 3, z * 4) > .66 ? m(c.map(q => q * .72)) : m(c)).out(); a.in(0, y + s * .10, s * .26, 0, -.1).ball(s * .185, s * .12, s * .21, 0, sp, (x, v, z) => v < -.35 ? m(b) : v < -.05 && lip ? m(lip) : m(c.map(q => q * 1.08))).out(); for (const q of [-1, 1]) { a.in(q * s * .175, y + s * .12, s * .16).ball(s * .022, drum * s * 1.5, drum * s * 1.5, m([176, 132, 72], [142, 104, 58]), sp * .6).out(); line(a, [[q * s * .16, y, s * .12], [q * s * .27, y * .5, s * .20], [q * s * .25, .003, s * .32]], s * .036, c, sp); line(a, [[q * s * .18, y * .9, -s * .26], [q * s * .40, y * 1.2, -s * .02], [q * s * .30, .01, -s * .34], [q * s * .46, .003, -s * .20]], s * .044, c.map(v => v * .86), sp); } }, 1024); g.eyes = [-1, 1].map(q => { const e = grp(g, q * s * .115, y + s * .21, s * .28); part(L, e, a => { a.ball(s * .048, s * .048, s * .048, m([222, 182, 76]), sp * .7); pt3(a, q * s * .022, s * .014, s * .025, s * .026, [16, 12, 12], [q * .7, .5, .4]); }, 64); return e; }); g.sac = grp(g, 0, y - s * .02, s * .32); part(L, g.sac, a => a.ball(s * .20, s * .16, s * .17, m([238, 226, 150]), sp), 256); show(g.sac, 0); g.puff = k => { show(g.sac, k > .05); g.sac.scale.setScalar(Math.max(.05, k)); }; return g; }
+// 蝌蚪
+export function tadpole(L, s = .14, c = [96, 110, 62], legs = 0) { const g = G(); part(L, g, q => { ball(q, 0, 0, s * .22, s * .20, s * .17, s * .26, c, s * .06); for (const e of [-1, 1]) { pt3(q, e * s * .13, s * .09, s * .34, s * .04, [20, 18, 16], [e, .5, .4]); if (legs) line(q, [[e * s * .12, -s * .06, 0], [e * s * .26, -s * .10, -s * .10], [e * s * .20, -s * .12, -s * .22]], s * .035, c.map(v => v * 1.2)); } }, 256); g.tl = grp(g, 0, 0, -s * .02); part(L, g.tl, q => { for (let i = 0; i < 60; i++) { const f = i / 60; for (const y of [-1, 0, 1]) q.push(0, y * s * .10 * Math.sin(3.1 * Math.min(1, f + .15)), -f * s * .75, 1, 0, 0, 0, 0, 1, s * .035, s * .035, ...c.map(v => v * (y ? 1.3 : .9)), 0, B, 0); } }, 256); g.wag = t => { g.tl.rotation.y = .5 * Math.sin(t); }; return g; }
+// 一片睡莲叶、梗。R 半径
+export const pads = (q, x, y, z, R, c = [92, 156, 74]) => { const n = Math.round(R * R * 2600) + 12; for (let i = 0; i < n; i++) { const f = Math.sqrt((i + .5) / n), a = i * 2.4; if (f > .15 && Math.abs(a % 6.2832 - 3.14) < .2) continue; const k = rr(.93, 1.06) * (f > .88 ? .84 : 1); q.push(x + Math.cos(a) * f * R, y, z + Math.sin(a) * f * R, 0, 1, 0, 1, 0, 0, .024, .024, c[0] * k, c[1] * k, c[2] * k, 0, B, 0); } };
+export const jump = (k, a, b, h) => { const f = clamp((k - a) / (b - a)); return [f, h * 4 * f * (1 - f)]; };
+export { act, part, glowing, grp, show, seg, wave, pt3, pen, strand };

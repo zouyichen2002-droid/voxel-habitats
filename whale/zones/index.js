@@ -1,0 +1,4 @@
+import { join } from '../../engine/coast.js'; import { zone } from '../base.js'; import * as X from './all.js';
+const N = [['shark', '睡鲨来的路'], ['rattail', '鼠尾鳕坡'], ['hag', '盲鳗泥窝'], ['slope', '平常的海底'], ['blubber', '散落的鲸脂'], ['larva', '漂来的幼虫'], ['next', '下一头鲸']], M = [['jaw', '两根下颌'], ['skull', '头骨'], ['rib', '肋骨拱'], ['vert', '切开的椎骨'], ['mussel', '贻贝腰椎'], ['snail', '尾椎一节节'], ['reef', '尾尖礁石']], F = [['mat', '黄白菌毯'], ['cut', '黑泥剖面'], ['clam', '囊螂蛤床'], ['worms', '小虫草坪'], ['cuma', '涟虫沙地'], ['tubes', '泥管子'], ['clean', '九米以外']];
+const mk = (L, r) => L.map(([id, name], k) => { const q = X[id], z = q ? q.Z : zone(id, name, r, k, { spots: [] }); z.notes = q ? q.notes.map(n => n.slice(0, 5)) : []; z.life = function* (L) { if (q) yield* q.life(L); }; return z; });
+join([mk(N, 0), mk(M, 1), mk(F, 2)], ['vert']);
