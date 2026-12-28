@@ -1,7 +1,7 @@
 // 生境十五处 Voxel Habitats: Windows desktop shell (VoxelHabitats.exe), built by exe/build.ps1 with the C# compiler
 // that ships with the .NET Framework (C# 5).
 //
-// The game is the folder site/ (a home page and six single-file habitats), embedded as a zip together with the WebView2
+// The game is the folder site/ (a home page and fifteen single-file habitats), embedded as a zip together with the WebView2
 // .NET libraries and WebView2's small native loader. On start they are written to %LOCALAPPDATA%\VoxelHabitats and
 // the home page opens in WebView2 (the Edge engine that Windows 10/11 already has) under a fixed https host name, so the
 // game's saved progress (localStorage) is kept between runs.

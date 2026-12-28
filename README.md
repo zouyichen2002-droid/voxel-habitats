@@ -26,7 +26,7 @@
 
 ## 开始玩
 
-- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 10 MB）。现在的 1.0 版里只有前六处，后来的九处先在网页上玩。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
+- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 30 MB），十五处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
 - **在线玩**：上面的链接，每处 2.5 到 6 MB。
 
 exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabitats`，删掉这个文件夹就从头开始。
