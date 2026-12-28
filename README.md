@@ -1,6 +1,6 @@
-# 生境十五处 Voxel Habitats
+# 生境十六处 Voxel Habitats
 
-十五处真实的地方，全用小方块搭成：红树林、泥炭沼泽、地下河溶洞、深海喷口、莫诺湖、波士顿市中心的沼泽公园，还有鲸落、稻田、河狸塘、落叶层、树冠、酸河、盐沼、南极干谷和沙漠水洼。先看到整片地，像切下来的一块，再凑近，用手去碰、量、翻、等。没有人，也没有分数和时限。看明白一件事，手记就添上一条，十五处一共 2244 条。
+十六处真实的地方，全用小方块搭成：红树林、泥炭沼泽、地下河溶洞、深海喷口、莫诺湖、波士顿市中心的沼泽公园，还有鲸落、稻田、河狸塘、落叶层、树冠、酸河、盐沼、南极干谷、沙漠水洼，和加拿大北方的沙丘与河。先看到整片地，像切下来的一块，再凑近，用手去碰、量、翻、等。没有人，也没有分数和时限。看明白一件事，手记就添上一条，十六处一共 2397 条。
 
 **在线玩：<https://zouyichen2002-droid.github.io/voxel-habitats/>** · **[下载 Windows 版](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest)**
 
@@ -19,19 +19,19 @@
 | [![树冠上的水杯](docs/screenshots/canopy.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/canopy.html) | [![红色酸河](docs/screenshots/tinto.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/tinto.html) |
 | **盐沼** | **南极干谷** |
 | [![盐沼](docs/screenshots/saltmarsh.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/saltmarsh.html) | [![南极干谷](docs/screenshots/dryvalley.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/dryvalley.html) |
-| **沙漠水洼** | |
-| [![沙漠水洼](docs/screenshots/pothole.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/pothole.html) | |
+| **沙漠水洼** | **沙丘与河** |
+| [![沙漠水洼](docs/screenshots/pothole.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/pothole.html) | [![沙丘与河](docs/screenshots/dunes.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/dunes.html) |
 | **凑近看：后湾的泥滩** | **凑近看：后湾的玫瑰园** |
 | ![泥滩](docs/screenshots/mudflat.jpg) | ![玫瑰园](docs/screenshots/rose.jpg) |
 
 ## 开始玩
 
-- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 30 MB），十五处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
+- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 30 MB），十六处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
 - **在线玩**：上面的链接，每处 2.5 到 6 MB。
 
 exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabitats`，删掉这个文件夹就从头开始。
 
-## 十五处
+## 十六处
 
 每处 98 米 × 42 米，分成二十一块地。落叶层和树冠是放大了的，真的都不到两米长。
 
@@ -52,6 +52,7 @@ exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabit
 | 盐沼 | 美国佐治亚州，萨佩洛岛 | 潮位 | 147 | [说明](saltmarsh/README.md) · [出处](saltmarsh/DESIGN.md) |
 | 南极干谷 | 南极，泰勒谷 | 十一月到二月 | 147 | [说明](dryvalley/README.md) · [出处](dryvalley/DESIGN.md) |
 | 沙漠水洼 | 美国犹他州，峡谷地一带 | 一场雨前后的六十天 | 147 | [说明](pothole/README.md) · [出处](pothole/DESIGN.md) |
+| 沙丘与河 | 加拿大萨斯喀彻温省，阿萨巴斯卡沙丘和威廉河 | 四月到十二月 | 153 | [说明](dunes/README.md) · [出处](dunes/DESIGN.md) |
 
 每条手记的出处写在各处的 `DESIGN.md`；哪些是真的、哪些简化了、哪些是猜的，写在各处的 `README.md`。前六处的 `README.md` 里讲走路、蹲下的操作，是有人在走的老版本；小方块版只有一只手，操作看下面这张表。
 
@@ -75,7 +76,7 @@ exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabit
 
 ```
 npm install
-npm run build        # 打包到 cubes/dist/，十五个网页，双击就能玩，不用联网
+npm run build        # 打包到 cubes/dist/，十六个网页，双击就能玩，不用联网
 npm run build:exe    # 再打包 dist/VoxelHabitats.exe（只能在 Windows 上，第一次会从 NuGet 下载 WebView2 组件）
 npm start            # 边改边看 http://127.0.0.1:8753/fens/
 npm test             # 二十一块地逐块查，每条手记都照做一遍；后面加 -- bog 只跑一处
@@ -95,4 +96,4 @@ npm test             # 二十一块地逐块查，每条手记都照做一遍；
 
 ---
 
-*Fifteen real habitats rebuilt entirely from small cubes: a Belizean mangrove island, a Vermont peat bog, a Slovenian river cave, an East Pacific hydrothermal vent field, Mono Lake, Boston's Back Bay Fens, a whale fall, a Japanese satoyama rice valley, a beaver pond, Smoky Mountains leaf litter, a cloud-forest branch, the Río Tinto, a Georgia salt marsh, an Antarctic dry valley, and Utah desert potholes. You explore with one hand: touch, measure, turn over, wait. 2,244 sourced field notes. Interface in Chinese. WebGL2, MIT.*
+*Sixteen real habitats rebuilt entirely from small cubes: a Belizean mangrove island, a Vermont peat bog, a Slovenian river cave, an East Pacific hydrothermal vent field, Mono Lake, Boston's Back Bay Fens, a whale fall, a Japanese satoyama rice valley, a beaver pond, Smoky Mountains leaf litter, a cloud-forest branch, the Río Tinto, a Georgia salt marsh, an Antarctic dry valley, Utah desert potholes, and Canada's Athabasca sand dunes with the braided William River. You explore with one hand: touch, measure, turn over, wait. 2,397 sourced field notes. Interface in Chinese. WebGL2, MIT.*

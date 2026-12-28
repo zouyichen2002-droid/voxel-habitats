@@ -1,0 +1,5 @@
+import { join } from '../../engine/coast.js'; import { zone } from '../base.js'; import { common } from '../life/common.js';
+import { A } from './all.js';
+const N = [['pine', '松林'], ['bend', '河湾陡坎'], ['heath', '固定沙丘'], ['stoss', '迎风坡'], ['core', '切开的沙丘'], ['crest', '大沙丘'], ['buried', '被埋的林子']], M = [['bog', '云杉沼泽'], ['shore', '柳树岸'], ['snag', '倒木潭'], ['braid', '河分岔了'], ['pave', '砾石地'], ['slack', '丘间水洼'], ['ghost', '吹出来的老林']], F = [['pond', '林中小塘'], ['log', '烂木头'], ['beach', '湿沙滩'], ['shoal', '浅水沙纹'], ['bar', '河心沙洲'], ['side', '静水岔'], ['meet', '又合上了']];
+const mk = (L, r) => L.map(([id, name], k) => { const q = A[id], z = q ? q.Z(id, name, r, k) : zone(id, name, r, k, { spots: [{ id: id + '0', name, u: -14 + 14 * r, v: 0 }] }); z.notes = q ? q.notes.map(n => n.slice(0, 5)) : []; z.life = function* (L) { common(L); if (q) yield* q.life(L); }; return z; });
+join([mk(N, 0), mk(M, 1), mk(F, 2)], ['braid', 'core', 'slack', 'snag', 'bend', 'buried', 'crest', 'stoss', 'pave', 'bar', 'shoal', 'side', 'beach', 'meet', 'ghost', 'heath', 'shore', 'bog', 'pine', 'pond', 'log']);

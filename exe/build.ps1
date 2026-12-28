@@ -1,4 +1,4 @@
-﻿# Builds the Windows desktop version, dist\VoxelHabitats.exe: one file that opens the fifteen habitats in a window.
+﻿# Builds the Windows desktop version, dist\VoxelHabitats.exe: one file that opens the sixteen habitats in a window.
 # Run it through "npm run build:exe" (which first makes site\).
 # Needs nothing beyond Windows 10/11 itself: it compiles exe\Program.cs with the C# compiler that ships with the
 # .NET Framework, and downloads the WebView2 SDK from NuGet once (cached in node_modules\.cache).
