@@ -1,0 +1,41 @@
+// 堆肥角：三格木头箱子，前面的挡板拆了，看得见里头一层层。左边刚倒的，中间正发热，右边已经成了黑土。
+import { XZ, height, zone, park, plant, clearOf, tree, C, D, rr, rnd, noise, fbm, sm, mix, K, SOLID, YAW, onPath, limb, m, lerp, SHRUB, shrub, forb, FORB, pathU } from '../base.js';
+import { strand } from '../../engine/life/kit.js';
+import { STICK, barrow, barrel, sunflower, pickets, lf, pumpkin, P3 } from '../life/props0.js';
+export const BIN = { u: -13.35, d: 1.7, w: 2.15, v: [-3.3, -1.1, 1.1], H: [.78, 1.02, .56], y: 1.05, f: -12.5 };
+const spots = [
+  { id: 'cmfood', name: '刚倒的那格', u: -12.35, v: -3.4, ru: .5, rv: .8, rim: 1.70, h: 1.25, el: .52, stand: [-11.2, -2.6] },
+  { id: 'cmhot', name: '发热的那格', u: -12.45, v: -1.1, ru: .5, rv: .9, rim: 1.62, h: 1.5, el: .42, stand: [-11.2, -.2] },
+  { id: 'cmdone', name: '熟了的那格', u: -12.4, v: 1.15, ru: .5, rv: .8, rim: 1.50, h: 1.2, el: .60, stand: [-11.2, 2.0] },
+  { id: 'cmleaf', name: '落叶堆边上', u: -12.0, v: 4.7, ru: .5, rv: .8, rim: 1.10, h: 1.2, el: .68, stand: [-10.9, 3.9] }
+];
+const WD = { c: [172, 142, 102], d: [132, 106, 76], grain: .2, f: 4 }, WD2 = { c: [150, 134, 112], d: [112, 98, 82], grain: .2, f: 4 };
+export const heap = (i, x, z) => BIN.H[i] * (1 - .16 * (x * 2 / BIN.w) ** 2) - .05 * Math.max(0, -z) + (noise(x * 4 + i * 9, 2, z * 4) - .5) * .09;
+export default zone('compost', '堆肥角', 0, 4, {
+  spots, start: [-9.4, 1.0], flat: [[-13, -3.3, 1.7, 2.6, 1.05], [-13, -1.1, 1.7, 2.6, 1.05], [-13, 1.1, 1.7, 2.6, 1.05], [-12, 4.7, .8, 1.8, 1.05]],
+  tint: (a, x, y, z, ny, u, v, b) => { if (onPath(u, v, 1.02)) return a; const n = fbm(x * 1.1, 2, z * 1.1), d = Math.hypot((u + 12.8) / 1.5, b + .4); return mix(a, mix([126, 100, 72], [100, 78, 56], sm(.35, .65, n)), sm(5.6, 3.4, d + (n - .5) * 2.4)); },
+  *build(g, h, w, c, R, S) {
+    const st = [-9.4, c + 1.0]; yield* park(w, S, R, { gap: .080, L: .09, leaves: 14, ok: (x, z, y, u, v) => { const d = Math.hypot((u + 12.8) / 1.5, v - c + .4); return d < 3.6 ? 0 : d < 4.6 ? .6 : noise(x, 3, z) > .5 && u < -11 ? 1.6 : 1; } });
+    const [bx, bz] = XZ(BIN.u, c - 1.1), Y = BIN.y; // 箱子：立柱、横板，前面敞着
+    h.in(bx, Y, bz, YAW); const W = BIN.w * 3, dz = BIN.d / 2;
+    for (let i = 0; i < 4; i++) { const x = -W / 2 + i * BIN.w; for (const z of [-dz, dz]) h.in(x, -.1, z).box(.10, 1.34, .10, WD2, .034).out(); for (let j = 0; j < 6; j++) h.in(x, .02 + j * .20, 0).box(.045, .155, BIN.d - .1, j % 2 ? WD : WD2, .034).out(); } for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) h.in(-W / 2 + (i + .5) * BIN.w, .02 + j * .20, -dz).box(BIN.w - .08, .155, .045, (i + j) % 2 ? WD : WD2, .034).out(); for (let i = 0; i < 3; i++) h.in(-W / 2 + (i + .5) * BIN.w, 0, dz).box(BIN.w - .08, .10, .05, WD, .034).out(); yield;
+    // 三堆料：前面一刀切齐，上头鼓着
+    const FOOD = [[224, 84, 58], [240, 168, 62], [146, 178, 84], [234, 220, 176], [176, 104, 132], [108, 146, 70], [214, 186, 96], [122, 84, 58]];
+    for (let i = 0; i < 3; i++) { const X0 = (i - 1) * BIN.w, col = (x, y, z) => { const n = noise(x * 7 + i * 5, y * 13, z * 7), t = y / BIN.H[i]; if (i === 0) { const l = Math.floor(t * 5 + .5 * Math.sin(x * 3) + .4); return l % 2 ? (n > .5 ? [190, 142, 84] : [152, 108, 66]) : l === 4 || rnd() < .45 ? FOOD[rnd() * 8 | 0] : [124, 158, 74]; } if (i === 1) { const e = Math.min(1, Math.min(t * 2.2, (1 - t) * 3, (BIN.w / 2 - Math.abs(x)) * 2.6)); return n > .73 && e < .8 ? [168, 162, 148] : mix(n > .5 ? [150, 108, 66] : [122, 86, 54], n > .5 ? [96, 58, 40] : [72, 46, 34], e); } return n > .62 ? [96, 72, 52] : [66, 48, 36]; };
+      const face = BIN.w * BIN.H[i], N1 = Math.round(face * 2600), N2 = Math.round(BIN.w * BIN.d * 1500); for (let q = 0; q < N1; q++) { if (q % 1500 === 0) yield; const x = rr(-.5, .5) * (BIN.w - .10), y = rnd() * heap(i, x, dz), k = rr(.84, 1.16), C2 = col(x, y, dz).map(v => i ? v : v * .86), a = rr(0, 3.1); h.push(X0 + x, y + .02, dz - .04 + rr(-.02, .02), rr(-.3, .3), .2, 1, Math.cos(a), Math.sin(a), 0, i === 0 ? rr(.018, .04) : .021, i === 0 ? .017 : .015, C2[0] * k, C2[1] * k, C2[2] * k, 0, K.BODY, 0); } for (let q = 0; q < N2; q++) { if (q % 1500 === 0) yield; const x = rr(-.5, .5) * (BIN.w - .10), z = rr(-dz + .05, dz - .03), y = heap(i, x, z), k = rr(.84, 1.16), C2 = col(x, y * .97, z).map(v => i ? v : v * .80), a = rr(0, 6.3); h.push(X0 + x, y + .02, z, rr(-.3, .3), 1, rr(-.2, .4), Math.cos(a), 0, Math.sin(a), i === 0 ? rr(.02, .045) : .024, .019, C2[0] * k, C2[1] * k, C2[2] * k, 0, K.BODY, 0); } }
+    h.out(); for (const b of [-3.3, -1.1, 1.1]) for (const a of [-.45, 0, .45]) for (const q of [-.7, 0, .7]) { const [x, z] = XZ(BIN.u + a, c + b + q); SOLID.push({ x, z, r: .45 }); }
+    // 倒进去的菜叶、瓜皮、鸡蛋壳
+    for (const [b, a, r, C2] of [[-3.95, .1, .10, [226, 126, 48]], [-2.75, -.2, .075, [196, 52, 50]], [-3.3, -.45, .085, [240, 204, 92]]]) { const [x, z] = XZ(BIN.u + a, c + b); pumpkin(h, x, Y + heap(0, b + 3.3, a) + r * .5, z, r, C2, K.BODY); } for (let i = 0; i < 40; i++) { const b = rr(-4.2, -2.4), a = rr(-.7, .55), [x, z] = XZ(BIN.u + a, c + b), y = Y + heap(0, b + 3.3, a) + .035, t = i % 4; for (let e = 0; e < 3; e++) lf(h, x, y, z, rr(.035, .07), .03, rr(0, 6), rr(0, .5), t === 0 ? [196, 186, 166] : t === 1 ? [132, 176, 82] : t === 2 ? [206, 108, 72] : [168, 196, 104], K.BODY); } yield;
+    // 热气
+    for (let i = 0; i < 34; i++) { const b = -1.1 + rr(-.8, .8), a = rr(-.7, .6), [x, z] = XZ(BIN.u + a, c + b); w.push(x, Y + .98, z, .22, 1, .28, .1, 0, -.05, .16, .16, 236, 238, 236, 0, K.STEAM, .38); }
+    // 叉子、独轮车、水桶、落叶堆
+    { const [x, z] = XZ(-12.25, c + 2.55), y = height(x, z); limb(h, [[x, y + .02, z], [x - .16, y + .7, z - .16], [x - .30, y + 1.35, z - .30]], .026, .026, STICK, .03); for (let i = -2; i < 3; i++) strand(h, [[x + i * .035, y + .22, z - i * .035], [x + i * .035 + .06, y - .02, z - i * .035 + .06]], .012, [92, 98, 104], K.HARD, .02); }
+    barrow(h, -10.8, c - 4.9, .5, [70, 128, 104]); barrel(h, -14.6, c + 2.9, 1, [82, 112, 76]); { const [x, y, z] = P3(-14.6, c + 5.0); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; limb(h, [[x + Math.cos(a) * .95, y - .05, z + Math.sin(a) * .95], [x + Math.cos(a) * .95, y + .4, z + Math.sin(a) * .95], [x + Math.cos(a) * .95, y + .85, z + Math.sin(a) * .95]], .022, .022, WD2, .03); } for (let j = 0; j < 8; j++) for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283; h.push(x + Math.cos(a) * .95, y + .08 + j * .10, z + Math.sin(a) * .95, Math.cos(a), 0, Math.sin(a), -Math.sin(a), 0, Math.cos(a), .055, .009, 128, 132, 126, 0, K.HARD, 0); } for (let i = 0; i < 1700; i++) { const a = rr(0, 6.28), r = Math.sqrt(rnd()), k = rr(.8, 1.15), q = [[186, 124, 62], [150, 92, 50], [214, 158, 78], [120, 82, 50]][i % 4]; h.push(x + Math.cos(a) * r * .88, y + .95 * (1 - .55 * r * r) * (i % 3 ? 1 : rnd()), z + Math.sin(a) * r * .88, rr(-.6, .6), 1, rr(-.6, .6), Math.cos(a), rr(-.2, .2), Math.sin(a), rr(.03, .05), rr(.02, .032), q[0] * k, q[1] * k, q[2] * k, 0, K.BODY, 0); } SOLID.push({ x, z, r: 1.0 }); } yield;
+    // 观察点里散着的落叶
+    { const p = S[3]; for (let i = 0; i < 620; i++) { const a = i * 2.4, r = Math.sqrt(i / 620) * 1.3, [x, z] = XZ(p.u + Math.cos(a) * r * .8, p.v + Math.sin(a) * r), e = rr(0, 6.28), k = rr(.75, 1.1), q = [[176, 118, 62], [138, 92, 54], [198, 146, 78], [112, 80, 52]][i % 4]; if (Math.hypot(x - XZ(-12.02, c + 4.62)[0], z - XZ(-12.02, c + 4.62)[1]) < .30) continue; h.push(x, height(x, z) + .012 + rnd() * .02, z, rr(-.3, .3), 1, rr(-.3, .3), Math.cos(e), 0, Math.sin(e), rr(.028, .05), rr(.018, .03), q[0] * k, q[1] * k, q[2] * k, 0, K.BODY, 0); } }
+    // 后头的篱笆、向日葵、乱长的野花
+    for (const [u, b] of [[-16.0, -4.6], [-16.2, -3.6], [-15.9, 0], [-16.3, 1.2], [-16.0, 2.4]]) { const [x, z] = XZ(u, c + b); sunflower(w, x, z, height(x, z), rr(1.9, 2.4)); } yield; pickets(h, -17.2, c - 6.7, c + 6.7, .75, WD2); yield;
+    tree(h, w, -19.0, c + 4.4, 5.0, { crown: 1.9, leaf: [98, 138, 66], fall: [232, 176, 62] }); yield; tree(h, w, -19.4, c - 3.8, 4.4, { crown: 1.7, leaf: [86, 124, 60], fall: [206, 108, 48] }); yield; for (const [u, b, k] of [[-15.4, -6.0, 'elder'], [-18.4, .4, 'arrow'], [-16.0, 6.3, 'rose']]) { const [x, z] = XZ(u, c + b); shrub(w, x, z, SHRUB[k], .9); yield; }
+    const KS = [FORB.golden, FORB.jewel, FORB.bone, FORB.aster]; yield* plant(R, S, 1600, 110, (x, z, y, u, v) => u < -15.4 && noise(x, 6, z) > .42, (x, z) => forb(w, x, z, rr(.5, 1.0), KS[rnd() * 4 | 0]));
+  }
+});

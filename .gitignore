@@ -1,0 +1,15 @@
+node_modules/
+dist/
+site/
+.slots/
+shots/
+样子/
+/BRIEF.md
+/GUIDE.md
+/flat/
+/voxel/export/
+/voxel/scripts/
+/voxel/README.md
+/cubes/scripts/hand.mjs
+_test*.mjs
+__pycache__/

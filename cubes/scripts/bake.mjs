@@ -1,0 +1,24 @@
+// 全景和小地图用的远景：整片地从上往下看，17.5 厘米一格，存地面多高、顶上多高、什么颜色、池子水位。
+//   node cubes/scripts/bake.mjs [场景]   →  cubes/data/<场景>.js（地形或摆的东西改过才要重跑）
+import { spawn } from 'node:child_process'; import { writeFileSync } from 'node:fs'; import { deflateRawSync } from 'node:zlib'; import { fileURLToPath, pathToFileURL } from 'node:url'; import path from 'node:path';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), ALL = ['mangrove', 'bog', 'cave', 'vent', 'mono', 'fens'], [scene] = process.argv.slice(2), t0 = Date.now();
+if (!scene) { const c = await Promise.all(ALL.map(s => new Promise(r => spawn(process.execPath, [fileURLToPath(import.meta.url), s], { stdio: 'inherit' }).on('close', r)))); process.exit(c.some(Boolean) ? 1 : 0); }
+const url = f => pathToFileURL(path.join(root, f)).href, CFG = (await import(url(scene + '/config.js'))).default; CFG.edges.front = 'fog'; await import(url(scene + '/zones/index.js'));
+const { ZONES, buildZone, height, pool, XZ, UV, FLOOR } = await import(url('engine/coast.js')), { S, K } = await import(url('engine/splat.js')), { voxZone } = await import(url('voxel/vox.js')), { NU, NV, U0, V0, CELL } = await import(url('engine/grid.js'));
+let seed = 1; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647; const run = it => { let r; while (!(r = it.next()).done); return r.value; };
+const B = CELL * 5, W = NU / 5, L = NV / 5, n = W * L, gy = new Int16Array(n).fill(-9999), ty = new Int16Array(n).fill(-9999), lv = new Int16Array(n).fill(-9999), rgb = new Uint8Array(n * 3), start = CFG.dial.start, vox = [];
+for (const z of ZONES) {
+  const v = run(voxZone(z, run(buildZone(z)))), f = v.f, top = new Map(), area = 80 * 80, cells = Array.from({ length: area }, () => []); z.ready = true;
+  for (let i = 0; i < v.n; i++) { const o = i * S, k = f[o + 15]; if (k === K.SCREEN || k >= K.MOTE || k === K.GRASS) continue; if (i >= v.ground && ((f[o + 18] > 0 && f[o + 18] > start) || (f[o + 19] > 0 && f[o + 19] < start))) continue; const [a, b] = UV(f[o], f[o + 2]), x = Math.floor((a - z.u0) / B), y = Math.floor((b - z.v0) / B); if (x < 0 || y < 0 || x > 79 || y > 79) continue; cells[y * 80 + x].push([f[o + 1] + f[o + 9], (f[o + 9] * 2) ** 2, f[o + 11], f[o + 12], f[o + 13], i < v.ground]); }
+  for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) {
+    const at = (Math.round((z.v0 - V0) / B) + y) * W + Math.round((z.u0 - U0) / B) + x, [X, Y] = XZ(z.u0 + (x + .5) * B, z.v0 + (y + .5) * B), h = height(X, Y), p = pool(X, Y); if (h >= FLOOR) gy[at] = Math.round(h * 100); if (p > -8) lv[at] = Math.round(p * 100);
+    // 贴着地的一层算地面的颜色和高低；再往上的（树、桥、芦苇）一格一格记下来
+    const C = cells[y * 80 + x], hi = Math.floor((h + .45) / B), w = new Map(); if (h >= FLOOR) ty[at] = Math.round(h * 100); for (const e of C) { const j = Math.floor((e[0] - .01) / B); let q = w.get(j); if (!q) w.set(j, q = [0, 0, 0, 0]); q[3] += e[1]; for (let k = 0; k < 3; k++) q[k] += e[2 + k] * e[1]; }
+    let c = null; for (const [j, q] of w) { if (j > hi) { if (q[3] > B * B * .45 && j < hi + (CFG.id === 'cave' ? 14 : 200)) vox.push([at, j, q]); } else if (q[3] > B * B * .4 && (h < FLOOR || (j + 1) * B > h - .05)) { if (!c || j > c[4]) c = [...q, j]; } }
+    if (c) { if ((c[4] + 1) * B > h + .1) ty[at] = Math.round((c[4] + .9) * B * 100); for (let k = 0; k < 3; k++) rgb[at * 3 + k] = Math.min(255, c[k] / c[3]) & 252; } else for (let k = 0; k < 3; k++) rgb[at * 3 + k] = 100;
+  }
+}
+const out = Buffer.concat([...[gy, ty, lv].flatMap(a => { const lo = Buffer.alloc(n), hi = Buffer.alloc(n); for (let i = 0; i < n; i++) { const q = a[i] - (i % W ? a[i - 1] : 0) & 65535; lo[i] = q & 255; hi[i] = q >> 8; } return [lo, hi]; }), ...[0, 1, 2].map(k => { const b = Buffer.alloc(n); for (let i = 0; i < n; i++) b[i] = rgb[i * 3 + k] - (i % W ? rgb[i * 3 - 3 + k] : 0); return b; })]);
+// 悬空的格子：[和上一个隔几格, 高度, 颜色]。四面都有邻居的不要
+const J = 64, key = (a, j) => a * 256 + j + J, has = new Set(vox.map(v => key(v[0], v[1]))), keep = vox.filter(([a, j]) => ![[1, 0], [-1, 0], [W, 0], [-W, 0], [0, 1], [0, -1]].every(([d, e]) => has.has(key(a + d, j + e)))).sort((p, q) => p[0] - q[0] || p[1] - q[1]), m = keep.length, V = Buffer.alloc(4 + m * 5); V.writeUInt32LE(m); let last = 0; keep.forEach(([a, j, q], i) => { V[4 + i] = a - last & 255; V[4 + m + i] = a - last >> 8; last = a; V[4 + m * 2 + i] = j + J; const [r, g, b] = [0, 1, 2].map(k => Math.min(255, q[k] / q[3])); const c = (r >> 3) << 10 | (g >> 3) << 5 | b >> 3; V[4 + m * 3 + i] = c & 255; V[4 + m * 4 + i] = c >> 8; }); console.log(scene, '悬空', m);
+const z = deflateRawSync(Buffer.concat([out, V]), { level: 9 }); writeFileSync(path.join(here, '../data', scene + '.js'), `export default '${z.toString('base64')}';\n`); console.log(scene, (z.length / 1024).toFixed(0) + ' KB', ((Date.now() - t0) / 1000).toFixed(0) + ' 秒');

@@ -1,0 +1,22 @@
+// 每块地住着谁
+export { life as mouth } from './mouth.js';
+export { life as twilight } from './twilight.js';
+export { life as guano } from './guano.js';
+export { life as tour } from './tour.js';
+export { life as gours } from './gours.js';
+export { life as drip } from './drip.js';
+export { life as column } from './column.js';
+export { life as ponor } from './ponor.js';
+export { life as logjam } from './logjam.js';
+export { life as sandbar } from './sandbar.js';
+export { life as mudbank } from './mudbank.js';
+export { life as tiha } from './tiha.js';
+export { life as confluence } from './confluence.js';
+export { life as mystery } from './mystery.js';
+export { life as sinkpool } from './sinkpool.js';
+export { life as cobble } from './cobble.js';
+export { life as sponge } from './sponge.js';
+export { life as shrimp } from './shrimp.js';
+export { life as siphon } from './siphon.js';
+export { life as nursery } from './nursery.js';
+export { life as tubes } from './tubes.js';

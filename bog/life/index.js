@@ -1,0 +1,22 @@
+// 每块地的住户
+export { life as jar } from './jar.js';
+export { life as pitcher } from './pitcher.js';
+export { life as hummock } from './hummock.js';
+export { life as sundew } from './sundew.js';
+export { life as heath } from './heath.js';
+export { life as sedge } from './sedge.js';
+export { life as cranberry } from './cranberry.js';
+export { life as core } from './core.js';
+export { life as under } from './under.js';
+export { life as bladder } from './bladder.js';
+export { life as nymph } from './nymph.js';
+export { life as logs } from './logs.js';
+export { life as deep } from './deep.js';
+export { life as lilies } from './lilies.js';
+export { life as edge } from './edge.js';
+export { life as larch } from './larch.js';
+export { life as spruce } from './spruce.js';
+export { life as snag } from './snag.js';
+export { life as lagg } from './lagg.js';
+export { life as frost } from './frost.js';
+export { life as orchid } from './orchid.js';

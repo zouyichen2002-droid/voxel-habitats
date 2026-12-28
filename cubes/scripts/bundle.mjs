@@ -1,0 +1,6 @@
+// 把一个场景和纯方块版的画面打成一段脚本
+import { build } from 'esbuild'; import { readFile } from 'node:fs/promises'; import { fileURLToPath } from 'node:url'; import path from 'node:path';
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// 放大模型时，原来还要把每一片一起放大；方块自己会跟着放大，不用了
+const fix = { name: 'fix', setup(b) { b.onLoad({ filter: /bog[\\/]life[\\/]tool\.js$/ }, async a => { const s = await readFile(a.path, 'utf8'), t = s.replace(/export const big = \(g, s\) => \{ g\.scale\.setScalar\(s\);.*\r?\n/, 'export const big = (g, s) => { g.scale.setScalar(s); };\n'); if (s === t) throw new Error('bog/life/tool.js 的 big 变了'); return { contents: t, loader: 'js' }; }); } };
+export async function bundle(scene, min) { const r = await build({ stdin: { contents: `import '../${scene}/config.js';import '../${scene}/zones/index.js';import './cubes.js';import{LOOK}from'../voxel/look.js';import far from'./data/${scene}.js';LOOK.far=far;import('./main.js');`, resolveDir: dir, sourcefile: 'entry.js' }, bundle: true, format: 'esm', target: 'es2022', minify: min, charset: 'utf8', legalComments: 'eof', write: false, logLevel: 'warning', nodePaths: [path.resolve(dir, '../node_modules')], plugins: [fix] }); return r.outputFiles[0].text; }
