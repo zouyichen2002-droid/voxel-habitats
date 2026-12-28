@@ -1,10 +1,12 @@
 // 拼出 GitHub Pages 的网站：首页加六个打包好的网页。先跑 build.mjs，再跑这个  →  site/
-import { mkdir, copyFile, writeFile } from 'node:fs/promises'; import { fileURLToPath } from 'node:url'; import path from 'node:path';
+import { mkdir, copyFile, writeFile, readFile } from 'node:fs/promises'; import { fileURLToPath } from 'node:url'; import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = path.join(root, 'site'), P = [
   ['mangrove', '红树林', '伯利兹的一座红树林岛，拖动潮位', '153 条手记'], ['bog', '泥炭沼泽', '美国佛蒙特的一口黑水塘，拖动日子', '150 条手记'], ['cave', '地下河溶洞', '斯洛文尼亚，河钻进了山里，换着灯看', '155 条手记'],
   ['vent', '两千五百米', '东太平洋海底的热液喷口，拖动年份', '152 条手记'], ['mono', '莫诺湖', '美国加州，又咸又碱的湖，拖动年份', '149 条手记'], ['fens', '后湾沼泽公园', '波士顿市中心真有的公园，拖动日子', '147 条手记']];
 await mkdir(out, { recursive: true });
-for (const [id] of P) { await copyFile(path.join(root, 'cubes/dist', id + '.html'), path.join(out, id + '.html')); await copyFile(path.join(root, 'docs/screenshots', id + '.jpg'), path.join(out, id + '.jpg')); }
+// 单独一页时没有首页可回，放到网站和 exe 里才加上「换一处」
+const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('网页变了，找不到：' + a); return s.replace(a, () => b); };
+for (const [id] of P) { let h = await readFile(path.join(root, 'cubes/dist', id + '.html'), 'utf8'); h = swap(h, '</style>', '.home{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;padding:0 14px}.home:hover{background:var(--sf)}.home:focus-visible{outline:4px solid #3f9fab;outline-offset:2px}#go+.home{height:56px;margin:18px 0 0 12px;font-size:20px;vertical-align:top;background:var(--sf)}#top .home{height:48px}</style>'); h = swap(h, '<div class="sl" id="top">', '<div class="sl" id="top"><a class="home" href="index.html">换一处</a>'); h = swap(h, '<button id="go" disabled>凑近看</button>', '<button id="go" disabled>凑近看</button><a class="home" href="index.html">换一处</a>'); await writeFile(path.join(out, id + '.html'), h); await copyFile(path.join(root, 'docs/screenshots', id + '.jpg'), path.join(out, id + '.jpg')); }
 await copyFile(path.join(root, 'node_modules/@fontsource/fusion-pixel-10px-proportional-sc/files/fusion-pixel-10px-proportional-sc-latin-400-normal.woff2'), path.join(out, 'font.woff2')); await copyFile(path.join(root, 'THIRD-PARTY-NOTICES.txt'), path.join(out, 'THIRD-PARTY-NOTICES.txt'));
 await writeFile(path.join(out, 'index.html'), `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -26,7 +28,7 @@ img{display:block;width:100%;height:auto;aspect-ratio:157/88;object-fit:cover}li
 <body><main>
 <header><h1>生境六处</h1><p>六处真实的地方，全用小方块搭成。先看到整片地，再凑近，用手碰、量、翻、等。没有分数，也没有时限。</p></header>
 <ul>${P.map(([id, n, d, k]) => `<li><a href="${id}.html"><img src="${id}.jpg" alt="${n}的全景" width="1570" height="880"><div><h2>${n}</h2><p>${d}</p><span>${k}</span></div></a></li>`).join('\n')}</ul>
-<footer><p>要用支持 WebGL2 的电脑浏览器，最好有独立显卡。每处约 2.5 MB，打开后要铺一会儿。进度只存在你的浏览器里。</p><p><a href="https://github.com/zouyichen2002-droid/voxel-habitats">源码和资料</a>　<a href="THIRD-PARTY-NOTICES.txt">第三方许可</a></p></footer>
+<footer><p>要用支持 WebGL2 的电脑浏览器，最好有独立显卡。每处约 2.5 MB，打开后要铺一会儿。进度只存在你的浏览器里。</p><p><a href="https://github.com/zouyichen2002-droid/voxel-habitats" target="_blank" rel="noopener">源码和资料</a>　<a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">第三方许可</a></p></footer>
 </main></body>
 </html>
 `); console.log('site/ 好了');

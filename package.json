@@ -8,7 +8,8 @@
     "start": "node cubes/scripts/serve.mjs",
     "test": "node cubes/scripts/test.mjs",
     "build": "node cubes/scripts/build.mjs",
-    "site": "node cubes/scripts/site.mjs"
+    "site": "node cubes/scripts/site.mjs",
+    "build:exe": "npm run build && npm run site && powershell -NoProfile -ExecutionPolicy Bypass -File exe/build.ps1"
   },
   "devDependencies": {
     "@fontsource/fusion-pixel-10px-proportional-sc": "5.3.1",
