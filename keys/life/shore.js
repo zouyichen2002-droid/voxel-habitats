@@ -1,0 +1,53 @@
+// 石岸和沙堤上的住户：石鳖、几种螺、藤壶、海胆、跳虾、两种鸟、一枝马尾藻、海葡萄叶。头朝 +z，脚在 y = 0，都放大了画。
+//   chiton(q, s)  snail(q, s, 种类)  barn(q, x, y, z, s)  hopp(q, s)  sprig(q, s, 泡)  grape(q, r, 红不红)   画进一朵云，静的动的都能用
+import { land, K, m, ob, bx, rr, noise, lerp, clamp, mix, sm } from '../base.js';
+import { meter, bird } from '../../engine/life/kit.js';
+import { grp, part, line, show, kids } from './kin.js';
+const B = K.BODY;
+export const px = (q, x, y, z, r, c, n = [0, 1, 0]) => q.push(x, y, z, ...n, n[1] > .5 ? 1 : 0, n[1] > .5 ? 0 : 1, 0, r, r, ...c, 0, B, 0);
+// 前排交界往里 1.4 米会跟隔壁那块地混在一起。想让混完以后正好是 T，自己这边要多挖一点
+export const through = (T, x, z, u, v) => { const t = sm(-8.4, -7.2, u); return t <= 0 ? T : t > .93 ? T : clamp((T - t * land(x, z, u, v)) / (1 - t), -6, 6); };
+/* 石鳖：八片壳板一片压一片，外头一圈黑白相间的毛边 */
+export function chiton(q, s, sp = Math.max(.0125, s * .036)) {
+  const A = s / 2, W = s * .33; for (let x = -W; x <= W + .001; x += sp) for (let z = -A; z <= A + .001; z += sp) {
+    const e = Math.hypot(x / W, z / A); if (e > 1.02) continue; const y = s * .20 * Math.sqrt(Math.max(0, 1 - e * e * .92)), g = e > .74, p = (z / A * .5 / .74 + .5) * 8, f = p - Math.floor(p), X = Math.abs(x) / W;
+    let c; if (g) c = Math.sin(Math.atan2(z / A, x / W) * 13) > -.1 ? [240, 232, 212] : [58, 48, 46]; else { c = f < .26 ? [40, 32, 32] : X < .16 ? [206, 178, 134] : X < .34 ? [128, 98, 70] : [158, 126, 92]; if (X > .36 && f > .22 && noise(x * 14, 3, z * 14) > .66) c = [120, 130, 84]; }
+    px(q, x, y + sp * .5, z, sp * .58, c); if (e > .62) px(q, x, y * .4 + sp * .4, z, sp * .58, g ? c : [96, 76, 60]); }
+}
+/* 螺。种类：stud 灰白带疙瘩的，zig 白底黑折线的小滨螺，vers 杂色蜒螺，tess 花格蜒螺，pelo 血齿蜒螺，sarg 马尾藻螺 */
+const NER = { // R 离螺尖多远，a 绕着螺尖转到哪
+  vers: (R, a) => { const k = Math.floor(R * 2.9), t = Math.sin(a * 4 + k * 2.1); return k % 2 ? (t > -.1 ? [50, 44, 52] : [252, 244, 226]) : t > .2 ? [214, 66, 54] : [252, 244, 226]; },
+  tess: (R, a) => { const k = Math.floor(R * 3.2); return ((k + Math.floor((a + 3.2) * 1.3)) & 1) ? [40, 38, 48] : k % 2 ? [122, 120, 130] : [236, 232, 222]; },
+  pelo: (R, a) => { const t = Math.sin(a * 5 + Math.abs(((R * 2.4) % 2) - 1) * 4.2); return t > .5 ? [140, 52, 88] : t < -.7 ? [70, 48, 66] : [250, 216, 130]; } };
+export function snail(q, s, kind, sp = Math.max(.0125, s * .075)) {
+  if (NER[kind]) { const f = NER[kind], col = (x, y, z) => { const X = x + .42, Y = y - .62, Z = z + .35; return m(f(Math.hypot(X, Y, Z), Math.atan2(Z, X)), undefined, { grain: .04 }); }; q.in(0, s * .33, 0).ball(s * .44, s * .34, s * .42, 0, sp, col).out(); q.in(-s * .17, s * .55, -s * .13).ball(s * .20, s * .15, s * .20, 0, sp, (x, y, z) => m(f(.55 + .3 * y, Math.atan2(z, x)))).out(); return; }
+  const P = { stud: [[190, 178, 158], [124, 114, 106], 1.05], zig: [[240, 234, 220], [74, 62, 66], 1.2], sarg: [[176, 118, 52], [122, 76, 38], .95] }[kind], n = 24, H = P[2];
+  for (let i = 0; i < n; i++) { const f = i / n, a = f * 15, r = s * .30 * (1 - f * .86), R = s * .13 * (1 - f); ob(q, Math.cos(a) * R, s * .26 + s * H * .72 * f, Math.sin(a) * R, r, r * .8, r, kind === 'zig' ? (i % 3 === 0 ? P[1] : P[0]) : i % 5 === 4 ? P[1] : P[0], sp); }
+  if (kind === 'stud') for (let j = 0; j < 4; j++) { const f = j * .22 + .04, r = s * .32 * (1 - f * .84), k = 9 - j; for (let i = 0; i < k; i++) { const a = i / k * 6.283 + j * .4; ob(q, Math.cos(a) * r, s * .26 + s * H * .72 * f, Math.sin(a) * r, s * .055, s * .055, s * .055, [250, 246, 234], sp); } }
+}
+export const foot = (q, s, c = [92, 80, 78], sp = Math.max(.0125, s * .075)) => { ob(q, 0, s * .05, s * .12, s * .24, s * .06, s * .44, c, sp); for (const e of [-1, 1]) line(q, [[e * s * .09, s * .08, s * .50], [e * s * .17, s * .16, s * .72]], Math.max(.009, s * .03), c.map(v => v * .7), sp); };
+export const snailm = (L, g0, s, kind, c) => { const g = grp(g0); part(L, g, q => snail(q, s, kind), 1024); g.f = grp(g); part(L, g.f, q => foot(q, s, c), 256); g.crawl = (t, on = 1) => { show(g.f, on); g.f.scale.z = 1 + .08 * Math.sin(t * 3); }; g.crawl(0, 0); return g; };
+// 藤壶：一座带棱的小火山，朝着 n 那边开口。墙上的朝 +z
+export const barn = (q, x, y, z, s, sp = .0125, c = [206, 196, 186]) => { q.in(x, y, z, 0, 1.571); for (let h = 0; h < s * .9; h += sp) { const r = s * (1 - .55 * h / (s * .9)), n = Math.max(8, Math.round(6.283 * r / sp)); for (let i = 0; i < n; i++) { const a = i / n * 6.283, k = Math.sin(a * 9) > .2 ? 1 : .72; q.push(Math.cos(a) * r, h, Math.sin(a) * r, Math.cos(a), .3, Math.sin(a), 0, 1, 0, sp * .6, sp * .6, c[0] * k, c[1] * k, c[2] * k, 0, B, 0); } } px(q, 0, s * .72, 0, s * .40, [38, 30, 34]); q.out(); };
+export const urchb = (q, r, sp = .018) => { ob(q, 0, r * .8, 0, r * .55, r * .5, r * .55, [38, 32, 42], sp); for (let i = 0; i < 60; i++) { const y = 1 - 1.5 * (i + .5) / 60, s = Math.sqrt(1 - y * y), a = i * 2.4, l = r * (i % 3 ? 1.9 : 1.4); line(q, [[Math.cos(a) * s * r * .5, r * .8 + y * r * .4, Math.sin(a) * s * r * .5], [Math.cos(a) * s * l, r * .8 + y * l, Math.sin(a) * s * l]], .010, i % 5 ? [34, 28, 38] : [150, 140, 160], sp); } };
+/* 跳虾：侧着扁，背拱起来 */
+export const pick = (P, a) => P[a < .55 ? 0 : a < .84 ? 1 : 2];
+export function hopp(q, s, sp = Math.max(.0125, s * .085)) { for (let i = 0; i < 11; i++) { const f = i / 10, a = -.5 + f * 2.5, y = s * (.20 + .20 * Math.sin(.35 + f * 2.5)), z = s * (.36 - .78 * f); ob(q, 0, y, z, s * .075, s * (.15 - .07 * f), s * .075, i % 2 ? [236, 206, 156] : [190, 152, 104], sp); } ob(q, 0, s * .30, s * .42, s * .085, s * .095, s * .08, [230, 196, 144], sp); for (const e of [-1, 1]) { ob(q, e * s * .08, s * .33, s * .44, s * .035, s * .04, s * .035, [30, 24, 26], sp * .9); line(q, [[e * s * .05, s * .34, s * .48], [e * s * .14, s * .42, s * .72], [e * s * .20, s * .26, s * .92]], Math.max(.008, s * .028), [226, 116, 64], sp); for (let i = 0; i < 4; i++) line(q, [[e * s * .06, s * .20, s * (.28 - i * .16)], [e * s * .15, .005, s * (.34 - i * .22)]], Math.max(.008, s * .026), [204, 164, 114], sp); } }
+/* 一枝马尾藻，贴着 y = 0 朝 +z 躺着。lv 叶子，泡另外画 */
+export const GOLD = [[164, 100, 30], [126, 72, 28], [194, 134, 48]], DARKW = [[76, 50, 36], [56, 38, 32], [102, 68, 44]];
+const sawl = (q, x, y, z, a, l, c, sp) => { const n = Math.round(l / sp); for (let i = 0; i < n; i++) { const f = i / n, w = l * .17 * Math.sin(.5 + f * 2.5) * (i % 2 ? 1.25 : .8); for (let e = -w; e <= w + .001; e += sp) px(q, x + Math.sin(a) * f * l + Math.cos(a) * e, y + l * .10 * Math.sin(f * 3), z + Math.cos(a) * f * l - Math.sin(a) * e, sp * .58, Math.abs(e) < sp * .6 ? c.map(v => v * .8) : c); } };
+export const twigs = s => [[0, 0, 0, s * .95], [0, s * .22, .85, s * .50], [0, s * .34, -.8, s * .52], [0, s * .56, .75, s * .36], [0, s * .62, -.8, s * .34]];
+export function sprig(q, s, C = GOLD, sp = Math.max(.0125, s * .022)) { for (const [x, z, a, l] of twigs(s)) { line(q, [[x, .014, z], [x + Math.sin(a) * l, .014, z + Math.cos(a) * l]], sp * .8, C[1], sp); const n = Math.round(l / (s * .11)); for (let i = 1; i <= n; i++) { const f = i / n, e = i % 2 ? 1 : -1; sawl(q, x + Math.sin(a) * l * f, .018 + .008 * (i % 3), z + Math.cos(a) * l * f, a + e * .95, s * .19, C[i % 3 === 0 ? 2 : 0], sp); } } }
+// 泡：一枝上十来个。返回位置
+export const floats = s => twigs(s).flatMap(([x, z, a, l], j) => [.42, .80].map((f, i) => { const e = (i + j) % 2 ? 1 : -1; return [x + Math.sin(a) * l * f + Math.cos(a) * e * s * .06, z + Math.cos(a) * l * f - Math.sin(a) * e * s * .06]; }));
+export const pod = (q, x, y, z, r) => { ob(q, x, y, z, r, r, r, [232, 178, 62], Math.max(.0115, r * .38)); px(q, x - r * .3, y + r, z - r * .2, r * .3, [255, 250, 220]); };
+/* 一片海葡萄叶，圆的，叶脉红。平放在原点，正面朝上 */
+export function grape(q, r, red = 0, sp = Math.max(.0125, r * .07), kind = B) { const g0 = red ? [206, 78, 58] : [74, 142, 66], g1 = red ? [236, 132, 92] : [128, 186, 88], v = red ? [250, 190, 130] : [214, 82, 66]; for (let x = -r; x <= r; x += sp) for (let z = -r; z <= r; z += sp) { const R = Math.hypot(x, z) / r; if (R > 1.0 || (z < -r * .72 && Math.abs(x) < r * .16)) continue; const t = z / r + .9, X = Math.abs(x) / r, mid = X < sp / r * .75, vn = Math.abs(((t - X * .75) * 2.6 + 9) % 1 - .5) < .10 && X < .8; const c = mid || (vn && sp < .02) ? v : mix(g0, g1, sm(.3, .7, noise(x * 9 / r * .4, 3, z * 9 / r * .4 + r))); for (const e of kind === B ? [0, 1] : [0]) q.push(x, r * .10 * R * R - e * sp * .8, z, 0, 1, 0, 1, 0, 0, sp * .60, sp * .60, ...c, kind === B ? 0 : 1, kind, 0); } }
+/* 翻石鹬：栗色的背，黑胸，橙腿。三趾滨鹬：灰白，黑腿 */
+export const turnstone = (L, k = 2.4) => bird(L.mesh, { k, len: .16, w: .044, h: .048, leg: .042, tail: .03, nk: [.026, .022], r: .027, bill: .026, hook: -.05, back: [206, 104, 48], back2: [52, 44, 46], belly: [252, 250, 244], throat: [36, 32, 36], front: -.35, cap: [240, 236, 228], billC: [30, 28, 30], legC: [246, 122, 40], span: .15, chord: .08, sp: .0125 });
+export const sanderling = (L, k = 2.0) => bird(L.mesh, { k, len: .14, w: .040, h: .042, leg: .046, tail: .024, nk: [.022, .018], r: .025, bill: .034, hook: .05, back: [176, 178, 184], back2: [116, 116, 124], belly: [255, 254, 250], throat: [255, 254, 250], cap: [180, 182, 188], billC: [28, 26, 28], legC: [30, 28, 30], span: .13, chord: .07, sp: .0125, line: 0 });
+export const step = (b, t, on = 1) => { b.legs.forEach((l, i) => { l.rotation.x = on ? .6 * Math.sin(t + i * 3.14) : 0; }); };
+/* 牌子、温度计 */
+export function card(L, g, n, x, y, z, H = .12, lean = 0, bg = [38, 44, 52]) { const o = grp(g, x, y, z), W = H * (.9 * n + .5); o.rotation.x = -lean; part(L, o, q => { for (let i = -W / 2; i <= W / 2; i += .012) for (let j = -H * .82; j <= H * .82; j += .012) { const e = Math.abs(i) > W / 2 - .014 || Math.abs(j) > H * .82 - .014; q.push(i, j, 0, 0, 0, 1, 1, 0, 0, .0105, .0105, ...(e ? [226, 206, 160] : bg), 0, B, 0); } }, 2048); const d = meter(L.mesh, n, H, [255, 210, 96]); d.m.position.set(0, -H * .5, .025); o.add(d.m); o.set = d.set; return o; }
+export const thermo = (L, g, x, y, z, H = .5, lean = .8) => { const o = grp(g, x, y, z), c = [226, 66, 48]; o.rotation.x = -lean; part(L, o, q => { bx(q, .012, H / 2, -.02, .19, H + .08, .02, [246, 242, 230], .014); for (let i = 0; i <= 6; i++) bx(q, .062, .05 + (H - .08) * i / 6, 0, i % 3 ? .024 : .040, .012, .014, [70, 66, 70], .012); ob(q, -.022, 0, .012, .045, .045, .026, c, .013); }, 4096); const b = grp(o, -.022, .02, .016); part(L, b, q => bx(q, 0, (H - .04) / 2, 0, .052, H - .04, .022, c, .013), 512); o.set = f => { b.scale.y = Math.max(.03, f); }; return o; };
+export const ringm = (L, g, R, n = 24, c = [255, 240, 170], w = .011) => { const o = grp(g); part(L, o, q => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; ob(q, Math.cos(a) * R, 0, Math.sin(a) * R, w, w, w, c, .011); } }, 256); return o; };
