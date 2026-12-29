@@ -1,0 +1,23 @@
+# basin、ditch、stand 三块地又核过的（2026-12-28）
+
+- 锦龟成体 3 度没有氧约活 170 天，刚孵的约 40 天。摘要。PubMed 31862849 <https://doi.org/10.1242/jeb.213918>
+- 锦龟成体「三四个月」，壳放出碳酸盐、还把乳酸收进去。节选 <https://pmc.ncbi.nlm.nih.gov/articles/PMC2290531/>，摘要 <https://doi.org/10.1152/physiologyonline.2000.15.4.181>
+- W23 的链接 10.1086/378141 不对，那篇讲的是小锦龟在窝里过冬（内布拉斯加、印第安纳，184 个窝，窝里最冷到零下 13.2 度）。红耳龟壳收酸 69% 没有核到，不用
+- 小锦龟秋天出壳，留在土里的窝里到春天，细胞外的水有一半以上结冰还能活。摘要 <https://doi.org/10.1016/j.scitotenv.2022.159304>
+- 冬天的龟靠皮肤和嘴里的膜换气，锦龟主要是皮肤；用屁股呼吸没有可靠证据。节选 <https://theconversation.com/no-overwintering-turtles-dont-breathe-through-their-butts-getting-to-the-bottom-of-a-popular-misconception-224331>
+- 薄而清的冰下水草和藻还能做氧，盖了雪光就少；建议让三成左右的冰面没有雪。宾州。节选 <https://extension.psu.edu/winterkill-in-ponds>
+- 约 4 度的水比 0 度的水重，沉在下头；冻成冰密度小约 9%。节选 <https://www.usgs.gov/special-topic/water-science-school/science/water-density>
+- 卷叶眼子菜：冬芽水凉了发芽，少数秋天就发、在冰底下过冬，多数等到春天；初夏死，烂了放磷，影响因湖而异。节选 <https://dnr.wisconsin.gov/topic/Invasives/fact/CurlyLeafPondweed>。麻省的单子说七月已经死光，搜索摘录 <https://www.mass.gov/doc/curly-leaved-pondweed-0/download>
+- 涡虫 Dugesia tigrina：100 条切成 600 段，约 94% 长全，多半 8 天以内。佛罗里达，摘要，PubMed 2565362（1989）。W97 的「20 度约 10 天」没有核到原文，不用
+- 涡虫有两个眼点，躲光，9 到 15 毫米，用黏液捉虫；6 度以下几乎不吃；约 26 度时更常自己裂成两截。节选 <https://biokids.umich.edu/critters/Dugesia_tigrina/>
+- 指甲蚌多半不到半英寸，孩子养在鳃里，一次 2 到 20 个；小的会夹在羽毛、蛙、水虫身上搬家；活一两年。节选 <https://uwm.edu/field-station/?p=4909>
+- 摇蚊 Chironomus riparius 缺氧时慢慢不挖 U 形洞，改堆烟囱，烟囱里有氧，虫隔一阵把上头的水扇进去。只读到搜索里引的摘要 <https://doi.org/10.1899/04-137.1>
+- 羽摇蚊的 U 形洞最深约 20 厘米；20 到 23 度时一小时泵 33 分钟、61 毫升。只读到搜索里引的摘要 <https://doi.org/10.1127/1863-9135/2011/0178-0089>
+- 中国田螺：亚洲来的，1892 年到加州当吃的，1915 年在麻省见到；生下来就是带壳的小螺；壳口有盖；最高三英寸。节选 <https://dnr.state.mn.us/invasives/aquaticanimals/chinese-mystery-snail/index.html>
+- 沼甲 Scirtes tibialis 幼虫多半趴在小浮萍叶的背面歇和吃，长成约 7 毫米，当幼虫约十一个月，成虫很会跳。威斯康星，1918 年。节选 <https://archive.org/details/biostor-184934>
+- 红尾鵟 43 只，2017 到 2019 年，肝里都有抗凝血老鼠药，九成一有两到四种，14 只确诊中毒。摘要 <https://doi.org/10.1002/etc.4853>
+- 四种猛禽 161 只，2006 到 2010 年，86% 肝里有药，6% 死于药。摘要 <https://doi.org/10.1638/2010-0188.1>
+- 横斑林鸮：麻省 2 月 25 日到 5 月 13 日有蛋；记过的 38 个窝里 18 个是鹰的旧窝，15 个是树洞，5 个是松鼠窝；九个音的叫声快到繁殖时更勤。节选 <https://www.massaudubon.org/our-work/birds-wildlife/bird-conservation-research/breeding-bird-atlases/find-a-bird-bba1?id=77>。二月最常听到一对对唱，节选 <https://www.fws.gov/story/2024-02/barred-owls-tis-mating-season>
+- 舞毒蛾：1869 年由 Trouvelot 带来，想育出皮实的蚕，跑了；1889 年头一次记到吃光树叶，就在他住过的 Medford 街上。节选 <https://fyi.extension.wisc.edu/spongymothinwisconsin/history-and-spread>。年份也有写 1868 的
+- 秋色先后：红花槭、白蜡、五叶地锦、毒漆藤九月中下旬起；栎和杨十月中下旬。麻省。节选 <https://massaudubon.org/news/latest/the-timing-of-fall-foliage>
+- 城里的绿：约 70 个北美城市，2001 年的卫星数据，春天早至多 7 天，秋天晚至多 8 天，生长季长约 15 天，影响到城外 10 公里。波士顿大学。节选 <https://sciencedaily.com/releases/2004/07/040729091822.htm>，论文 <https://doi.org/10.1029/2004GL020137>
