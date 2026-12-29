@@ -1,0 +1,35 @@
+// 冬天滩上的鸟。头朝 +z，脚在 y = 0。脖子和嘴是一根硬杆，低头的时候算好角度，嘴尖正好够到地面。
+import { K, m, ob, rr, noise, lerp, clamp } from '../base.js';
+import { G } from '../../engine/life/kit.js';
+import { grp, part, show, line } from './kin.js';
+/* o：len 身长 w h 半宽半高 leg 腿长 neck [高, 前] r 头半径 bill [[高, 前, 粗, 颜色], …] 从嘴根起 col(x, y, z) 身上的颜色 hc(x, y, z) 头 nc 脖子 legC tail 尾长 tailC sp 一片多大 */
+export function wader(L, o) {
+  const g = G(), sp = o.sp || .014, l = o.len / 2, b = g.b = grp(g, 0, o.leg, 0), t = o.tilt ?? .10; part(L, b, q => { q.in(0, o.h * .8, 0, 0, -t).ball(o.w, o.h, l, 0, sp, (x, y, z) => m(o.col(x, y, z, noise(x * 5 + 3, y * 5, z * 7)))).out(); if (o.tail) for (const x of [-1, 0, 1]) line(q, [[x * o.w * .4, o.h * .8, -l * .8], [x * o.w * .5, o.h * .72 - t * o.tail, -l - o.tail]], sp * 1.6, o.tailC, sp); o.more?.(q, sp); }, 4096);
+  const [ny, nz] = o.neck, base = [0, o.h * .8 + t * l * .7, l * .72], hd = g.h = grp(b, ...base); hd.rotation.order = 'YXZ'; const tip = o.bill[o.bill.length - 1], T = [ny + tip[0], nz + tip[1]], R = Math.hypot(...T), al = Math.atan2(T[0], T[1]);
+  part(L, hd, q => { const N = Math.ceil(Math.hypot(ny, nz) / sp / .9), r0 = Math.min(o.w, o.h) * (o.nr || .55); for (let i = 0; i <= N; i++) { const f = i / N, r = lerp(r0, o.r * .72, Math.min(1, f * 1.6)); ob(q, 0, ny * f, nz * f + (o.bow || 0) * Math.sin(f * 6.28), r, sp, r, o.nc, sp); } q.in(0, ny, nz).ball(o.r, o.r * .92, o.r * 1.18, 0, sp * .9, (x, y, z) => m(o.hc(x, y, z))).out(); for (const e of [-1, 1]) ob(q, e * o.r * .92, ny + o.r * .25, nz + o.r * .42, o.r * (o.eyr || .22), o.r * (o.eyr || .24), o.r * (o.eyr || .24), o.eye || [24, 20, 22], sp * .8);
+    let p = [0, o.r * .8, o.bill[0][2], o.bill[0][3]]; for (const s of o.bill) { const n = Math.max(1, Math.ceil(Math.hypot(s[0] - p[0], s[1] - p[1]) / sp / .8)); for (let i = 1; i <= n; i++) { const f = i / n, w = lerp(p[2], s[2], f); ob(q, 0, ny + lerp(p[0], s[0], f), nz + lerp(p[1], s[1], f), w, Math.min(w, o.flat || w), sp * 1.35, s[3], sp * .8); } p = s; } }, 4096);
+  g.l = [-1, 1].map(e => { const a = grp(g, e * o.w * .42, o.leg + .01, 0), lw = Math.max(o.lw || 0, sp * .8); part(L, a, q => { line(q, [[0, 0, 0], [0, -o.leg * .5, -o.leg * .06], [0, -o.leg + .01, 0]], lw, o.legC, sp); for (const f of [-.6, 0, .6]) line(q, [[0, -o.leg + .008, 0], [Math.sin(f) * o.leg * .26, -o.leg + .008, Math.cos(f) * o.leg * .26]], lw * .8, o.footC || o.legC, sp); }, 512); return a; });
+  // 低头。k 0 站着，1 嘴尖够到地面以下 deep
+  g.down = (k, deep = 0, yaw = 0) => { const p = (o.lean ?? .35) * k; b.rotation.x = p; const hb = o.leg + base[1] * Math.cos(p) - base[2] * Math.sin(p) + deep, a = -Math.asin(clamp(hb / R, -1, 1)); hd.rotation.x = (al - a - p) * k; hd.rotation.y = yaw; };
+  g.walk = (w, k = .5) => { g.l[0].rotation.x = k * Math.sin(w); g.l[1].rotation.x = -k * Math.sin(w); }; g.tip = T; g.o = o; return g;
+}
+const W = [250, 250, 246], BK = [34, 30, 34];
+// 黑脸琵鹭：一身白，黑脸，黑勺子。wh 就是白琵鹭：白脸，嘴尖一块黄；nap 就是缩着脖子
+export const spoon = (L, s = 1, wh = 0, nap = 0) => wader(L, { len: .40 * s, w: .105 * s, h: .115 * s, leg: .30 * s, neck: nap ? [.085 * s, .02 * s] : [.23 * s, .09 * s], r: .055 * s, nr: .62, tail: .05 * s, tailC: [232, 232, 230], tilt: .16, sp: .0165, flat: .017, lw: .014 * s, lean: .5,
+  col: (x, y, z, n) => y < -.45 ? [226, 228, 232] : n > .66 ? [236, 238, 240] : W, nc: W, hc: (x, y, z) => wh ? (z > .5 && y < 0 ? [246, 214, 130] : W) : z > -.30 && y < .62 ? BK : W, eyr: .13, eye: wh ? BK : [128, 40, 40], legC: BK,
+  bill: [[-.004 * s, .07 * s, .020 * s, BK], [-.02 * s, .20 * s, .017 * s, wh ? [70, 64, 66] : BK], [-.03 * s, .25 * s, .040 * s, wh ? [70, 64, 66] : BK], [-.036 * s, .30 * s, .048 * s, wh ? [250, 206, 60] : [64, 60, 66]], [-.040 * s, .33 * s, .030 * s, wh ? [250, 206, 60] : [64, 60, 66]]] });
+// 白腰杓鹬：褐色带纹，一根往下弯的长嘴
+export const curlew = (L, s = 1) => wader(L, { len: .32 * s, w: .078 * s, h: .080 * s, leg: .20 * s, neck: [.13 * s, .08 * s], r: .042 * s, tail: .05 * s, tailC: [236, 226, 206], sp: .0135, lean: .4, col: (x, y, z, n) => y < -.45 ? [240, 230, 208] : n > .54 ? [112, 86, 62] : [186, 150, 108], nc: [198, 164, 122], hc: (x, y) => y > .35 ? [112, 86, 62] : [204, 172, 130], legC: [92, 106, 114], bill: [[0, .06 * s, .011 * s, [146, 96, 76]], [-.012 * s, .14 * s, .011 * s, [96, 66, 56]], [-.045 * s, .22 * s, .010 * s, [70, 52, 48]], [-.105 * s, .28 * s, .009 * s, [50, 40, 40]]] });
+// 黑腹滨鹬：灰背白肚，嘴短，稍微往下弯（冬天肚子不黑）
+export const dunlin = (L, s = 1) => wader(L, { len: .17 * s, w: .050 * s, h: .052 * s, leg: .075 * s, neck: [.030 * s, .032 * s], r: .034 * s, tail: .022 * s, tailC: [96, 88, 84], sp: .0125, lean: .5, col: (x, y, z, n) => y < -.1 ? W : n > .58 ? [122, 112, 104] : [168, 156, 144], nc: [186, 176, 164], hc: (x, y) => y < -.3 ? [240, 236, 228] : [164, 152, 140], legC: [40, 38, 40], bill: [[0, .045 * s, .010, BK], [-.016 * s, .080 * s, .009, BK]] });
+// 环颈鸻：沙色背，白脖圈，嘴又短又直
+export const plover = (L, s = 1) => wader(L, { len: .15 * s, w: .048 * s, h: .050 * s, leg: .085 * s, neck: [.036 * s, .024 * s], r: .037 * s, tail: .020 * s, tailC: [120, 92, 70], sp: .0125, lean: .75, col: (x, y, z, n) => y < -.05 ? W : z > .62 ? (Math.abs(x) > .45 ? [56, 46, 46] : W) : n > .62 ? [188, 150, 108] : [212, 176, 130], nc: W, hc: (x, y, z) => y < -.1 ? W : z > .62 ? W : z > .1 && y < .35 ? [70, 54, 48] : [214, 168, 116], legC: [70, 62, 62], bill: [[0, .032 * s, .011, BK]] });
+// 灰斑鸻：敦实，灰白斑，短粗嘴
+export const greyp = (L, s = 1) => wader(L, { len: .21 * s, w: .064 * s, h: .066 * s, leg: .12 * s, neck: [.044 * s, .032 * s], r: .046 * s, tail: .026 * s, tailC: W, sp: .013, lean: .6, col: (x, y, z, n) => y < -.25 ? [246, 242, 236] : n > .52 ? [112, 108, 110] : [196, 192, 188], nc: [206, 202, 198], hc: (x, y) => y < -.2 ? [240, 236, 230] : [176, 170, 168], legC: [66, 64, 68], bill: [[0, .044 * s, .013, BK]] });
+// 白鹭：细长，黑嘴，黄脚
+export const egret = (L, s = 1) => wader(L, { len: .32 * s, w: .066 * s, h: .076 * s, leg: .30 * s, neck: [.27 * s, .07 * s], r: .036 * s, nr: .5, bow: .035 * s, tail: .05 * s, tailC: W, sp: .015, lean: .45, col: (x, y, z, n) => y < -.4 ? [228, 232, 236] : W, nc: W, hc: () => W, legC: BK, footC: [240, 200, 60], bill: [[0, .10 * s, .012 * s, BK], [-.006 * s, .15 * s, .010 * s, BK]] });
+// 红嘴鸥：白身灰背，红嘴红脚
+export const gull = (L, s = 1) => wader(L, { len: .28 * s, w: .066 * s, h: .068 * s, leg: .07 * s, neck: [.050 * s, .040 * s], r: .046 * s, tail: .06 * s, tailC: [50, 48, 54], sp: .0145, lean: .3, col: (x, y, z, n) => y > .15 && z < .55 ? [176, 186, 198] : W, nc: W, hc: (x, y, z) => z < -.05 && z > -.6 && Math.abs(x) > .6 ? [70, 66, 72] : W, legC: [214, 62, 48], bill: [[-.004, .05 * s, .012, [214, 62, 48]]] });
+// 普通鸬鹚：站得直，一身黑
+export const cormo = (L, s = 1) => wader(L, { len: .36 * s, w: .085 * s, h: .085 * s, leg: .06 * s, neck: [.22 * s, .05 * s], r: .042 * s, tilt: .7, bow: .02 * s, tail: .10 * s, tailC: BK, sp: .016, col: (x, y, z, n) => n > .6 ? [66, 72, 78] : [42, 44, 52], nc: [42, 44, 52], hc: (x, y, z) => z > .1 && y < .1 ? [244, 226, 170] : [42, 44, 52], legC: BK, bill: [[-.004, .08 * s, .012 * s, [196, 180, 140]], [-.02, .09 * s, .012 * s, [150, 130, 96]]] });
+export { show };

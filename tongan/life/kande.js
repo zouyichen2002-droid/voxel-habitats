@@ -1,0 +1,28 @@
+// 三种红树共用的小东西：放大的叶子、秋茄的苗、板根、往后仰的树、一条斜坡的玻璃缸。kande、aegi、avic 三块地用。
+import { XZ, height, K, m, ob, bx, rr, lerp, clamp, mix, noise, limb, bush, GREEN, SOLID } from '../base.js';
+import { grp, part, line, kids, tank, crab, dk } from './kin.js';
+const B = K.BODY;
+export const BARK = { kan: [[172, 132, 104], [134, 98, 78]], aeg: [[128, 104, 88], [98, 80, 70]], avi: [[214, 208, 194], [176, 168, 154]] };
+export const gnd = (u, v) => height(...XZ(u, v));
+// 一片平放的叶子，中心在 (x, y, z)，长轴沿 yaw 的 +x 方向。l 半长，w 半宽
+export const leafq = (q, x, y, z, l, w, c, yaw = 0, sp = .013) => { const C = Math.cos(yaw), S = Math.sin(yaw), v = c.map(k => Math.min(255, k * 1.16)); for (let a = -l; a <= l; a += sp) { const W = w * Math.sqrt(Math.max(0, 1 - (a / l) ** 2)) ** .8; for (let b = -W; b <= W; b += sp) { const k = rr(.94, 1.05), e = Math.abs(b) < sp * .6 ? v : c; q.push(x + a * C + b * S, y, z - a * S + b * C, 0, 1, 0, 1, 0, 0, sp * .85, sp * .85, e[0] * k, e[1] * k, e[2] * k, 0, B, 0); } } };
+// 一片竖着、正对镜头的叶子，长轴沿 x
+export const leafv = (q, x, y, z, l, w, c, a0 = 0, sp = .013, half = 0) => { const C = Math.cos(a0), S = Math.sin(a0), v = c.map(k => Math.min(255, k * 1.18)); for (let a = -l; a <= l; a += sp) { const W = w * Math.sqrt(Math.max(0, 1 - (a / l) ** 2)) ** .8; for (let b = half ? 0 : -W; b <= W; b += sp) { const k = rr(.94, 1.05), e = Math.abs(b) < sp * .6 ? v : Math.abs(Math.sin(a * 42 + Math.abs(b) * 20)) > .96 ? c.map(k => k * 1.07) : c; q.push(x + a * C - b * S, y + a * S + b * C, z, 0, 0, 1, 1, 0, 0, sp * .85, sp * .85, e[0] * k, e[1] * k, e[2] * k, 0, B, 0); } } };
+// 秋茄的苗：原点在上端，往下长 l。上头是果，o.bare 就是已经脱了果、露出芽
+export const shoot = (q, l = .36, o = {}) => { const n = Math.round(l / .014); for (let i = 0; i < n; i++) { const f = i / n, r = l * (.040 + .034 * Math.sin(Math.min(1, f * 1.15) * 2.9)); ob(q, 0, -l * f, 0, r, .012, r, f > .90 ? [150, 128, 62] : i % 7 === 3 ? [122, 174, 66] : [142, 192, 78], .012); } if (o.bare) for (const e of [-1, 1]) line(q, [[0, 0, 0], [e * .02, .045, .004], [e * .055, .080, .006]], .013, [184, 216, 96], .012); else fruit(q, 0, .02, 0, l * .13); };
+export const fruit = (q, x, y, z, r) => { ob(q, x, y + r * .5, z, r, r * 1.1, r, [156, 104, 66], .013); for (let i = 0; i < 5; i++) { const a = i * 1.257; line(q, [[x + Math.cos(a) * r * .6, y + r * 1.3, z + Math.sin(a) * r * .6], [x + Math.cos(a) * r * 1.6, y + r * 1.9, z + Math.sin(a) * r * 1.6]], .011, [176, 176, 92], .012); } };
+// 树脚的板根：n 片竖着的薄板，从树干往外斜下去。R 伸出去多远，H 贴着树干的地方多高
+export const plates = (q, x, y, z, R = .5, H = .42, n = 8, sp = .024, c = BARK.kan) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .35 + .12 * Math.sin(i * 5), C = Math.cos(a), S = Math.sin(a), L = R * (.82 + .3 * ((i * .7549) % 1)), h = H * (.8 + .35 * ((i * .5698) % 1)); for (let r = .05; r < L; r += sp) for (let t = -.03; t < .02 + h * (1 - r / L) ** 1.35; t += sp) for (const e of [-1, 1]) { const g = noise(t * 9, 3, i * 3 + r * 2), k = mix(c[1], c[0], clamp(g * 1.3)), w = t < .075 ? .72 : 1; q.push(x + C * r - S * e * sp * .4, y + t, z + S * r + C * e * sp * .4, -S * e, .1, C * e, 0, 1, 0, sp * .8, sp * .8, k[0] * w, k[1] * w, k[2] * w, 0, B, 0); } } };
+export const crownq = (w, x, y, z, R, H, g, s = .05, d = 1) => bush(w, x, y, z, R, H, R, Math.round(R * R * 760 * d), s, GREEN[g], .12, -.6);
+// 往后仰着长的树：树脚和树干露在前头，树冠让到后面去。kind 是 kan aeg avi
+export function leanT(h, w, u, v, H, R, kind, back = .7, o = {}) { const [x, z] = XZ(u, v), y = height(x, z) - .05, d = XZ(-back, o.side || 0), [c0, c1] = BARK[kind], bk = m(c0, c1, { grain: .15, f: 5 }), r = o.r || .095, t = [x + d[0] * .45, y + H * .52, z + d[1] * .45]; limb(h, [[x, y, z], [x + d[0] * .08, y + H * .25, z + d[1] * .08], t], r, r * .72, bk, .032); if (kind === 'kan') plates(h, x, y + .03, z, .46, .40, 8);
+  const tx = x + d[0], tz = z + d[1]; for (let i = 0; i < 6; i++) { const a = i * 1.047 + .3, X = tx + Math.cos(a) * R * .58, Z = tz + Math.sin(a) * R * .58, Y = y + H * (.74 + .10 * ((i * .7549) % 1)); limb(h, [t, [lerp(t[0], X, .5), lerp(t[1], Y, .55), lerp(t[2], Z, .5)], [X, Y, Z]], r * .5, .022, bk, .034); crownq(w, X, Y + .06, Z, R * .5, R * .34, kind); if (kind === 'aeg') for (let j = 0; j < 8; j++) ob(w, X + rr(-.3, .3) * R, Y + R * .30 + rr(0, .06), Z + rr(-.3, .3) * R, .03, .024, .03, [252, 250, 240], .026); } crownq(w, tx, y + H * .94, tz, R * .6, R * .38, kind); SOLID.push({ x, z, r: .2 }); return y; }
+// 从一个点让开的地方：L 是 [u, v, 后面多远, 前面多远, 半宽]
+export const clear = L => (u, v) => { for (const [a, b, f, n, w] of L) if (u > a - f && u < a + n && Math.abs(v - b) < w) return 0; return 1; };
+// 相手蟹：方壳，红褐的钳子
+export const sesar = (L, s = .17) => crab(L, s, { sq: 1, c: [96, 78, 66], cc: [226, 112, 70], cl: [.52, .52], lc: [126, 98, 78], eye: .54 });
+// 装水的玻璃缸：水画在后面，看得见前头的东西。a.lv(f) 水面高到哪
+export function basin(L, g, w, h, d, c = [118, 186, 200]) { const o = grp(g); tank(L, o, w, h, d); o.s = Array.from({ length: 12 }, (_, i) => { const e = grp(o); part(L, e, q => bx(q, 0, h * (i + .5) / 12, -d / 2 + d * .18, w - .03, h / 12 + .006, d * .34, c.map(v => v * (.86 + .014 * i)), .014), 1024); return e; }); o.t = grp(o); part(L, o.t, q => { for (let x = -w / 2 + .02; x < w / 2 - .01; x += .016) q.push(x, 0, d / 2 - .015, 0, .4, 1, 1, 0, 0, .012, .009, 226, 248, 252, 0, B, 0); }, 128); o.lv = f => { o.s.forEach((e, i) => { const v = f > (i + .5) / 12; if (e.visible !== v) e.visible = v; }); o.t.position.y = h * f; }; o.lv(.6); return o; }
+// 地上的落叶。厚一点，不然会陷进泥里
+export const litter = (h, x, y, z, s = 1) => { const c = [[206, 158, 62], [168, 112, 58], [118, 84, 60], [190, 172, 80], [146, 158, 70]][(rr(0, 5)) | 0]; ob(h, x, y + .026, z, .075 * s, .018, .040 * s, c, .024, rr(0, 6.28)); };
+export { grp, part, line, kids, tank, dk };
