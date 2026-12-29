@@ -1,7 +1,7 @@
-// 生境十九处 Voxel Habitats: Windows desktop shell (VoxelHabitats.exe), built by exe/build.ps1 with the C# compiler
+// 生境二十处 Voxel Habitats: Windows desktop shell (VoxelHabitats.exe), built by exe/build.ps1 with the C# compiler
 // that ships with the .NET Framework (C# 5).
 //
-// The game is the folder site/ (a home page and nineteen single-file habitats), embedded as a zip together with the WebView2
+// The game is the folder site/ (a home page and twenty single-file habitats), embedded as a zip together with the WebView2
 // .NET libraries and WebView2's small native loader. On start they are written to %LOCALAPPDATA%\VoxelHabitats and
 // the home page opens in WebView2 (the Edge engine that Windows 10/11 already has) under a fixed https host name, so the
 // game's saved progress (localStorage) is kept between runs.
@@ -21,9 +21,9 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 // shown in the exe's file properties and in Task Manager (the version numbers come from package.json at build time)
-[assembly: AssemblyTitle("生境十九处")]
-[assembly: AssemblyDescription("生境十九处：全用小方块搭成的十九处真实生境（Windows 桌面版）")]
-[assembly: AssemblyProduct("生境十九处")]
+[assembly: AssemblyTitle("生境二十处")]
+[assembly: AssemblyDescription("生境二十处：全用小方块搭成的二十处真实生境（Windows 桌面版）")]
+[assembly: AssemblyProduct("生境二十处")]
 
 static class Program
 {
@@ -86,7 +86,7 @@ class GameForm : Form
         foreach (string a in args)
             if (a.StartsWith("--debug-port=")) int.TryParse(a.Substring("--debug-port=".Length), out debugPort);
             else if (a.StartsWith("--data=")) root = Path.GetFullPath(a.Substring("--data=".Length));
-        Text = "生境十九处";
+        Text = "生境二十处";
         BackColor = Color.FromArgb(0xdc, 0xec, 0xef);
         ClientSize = new Size(1280, 720);
         MinimumSize = new Size(640, 400);
@@ -150,13 +150,13 @@ class GameForm : Form
         {
             DialogResult r = MessageBox.Show(this,
                 "需要 Microsoft Edge WebView2 运行时（Windows 10 和 11 一般已经自带）。\n\n点「确定」打开微软的下载页，装好后再打开一次。",
-                "生境十九处", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
+                "生境二十处", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
             if (r == DialogResult.OK) OpenInBrowser("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
             Close();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "没能启动：\n\n" + ex.Message, "生境十九处", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, "没能启动：\n\n" + ex.Message, "生境二十处", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
     }

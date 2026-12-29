@@ -1,6 +1,6 @@
-# 生境十九处 Voxel Habitats
+# 生境二十处 Voxel Habitats
 
-十九处真实的地方，全用小方块搭成：红树林、泥炭沼泽、地下河溶洞、深海喷口、莫诺湖、波士顿市中心的沼泽公园，还有鲸落、稻田、河狸塘、落叶层、树冠、酸河、盐沼、南极干谷、沙漠水洼、加拿大北方的沙丘与河、冰岛外海的一座新火山岛、厦门的同安湾，和佛罗里达 Key West 躺满倒立水母的红树林浅湾。先看到整片地，像切下来的一块，再凑近，用手去碰、量、翻、等。没有人，也没有分数和时限。看明白一件事，手记就添上一条，十九处一共 2902 条。
+二十处真实的地方，全用小方块搭成：红树林、泥炭沼泽、地下河溶洞、深海喷口、莫诺湖、波士顿市中心的沼泽公园，还有鲸落、稻田、河狸塘、落叶层、树冠、酸河、盐沼、南极干谷、沙漠水洼、加拿大北方的沙丘与河、冰岛外海的一座新火山岛、厦门的同安湾、佛罗里达 Key West 躺满倒立水母的红树林浅湾，和黄石的大棱镜彩泉。先看到整片地，像切下来的一块，再凑近，用手去碰、量、翻、等。没有人，也没有分数和时限。看明白一件事，手记就添上一条，二十处一共 3070 条。
 
 **在线玩：<https://zouyichen2002-droid.github.io/voxel-habitats/>** · **[下载 Windows 版](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest)**
 
@@ -23,19 +23,19 @@
 | [![沙漠水洼](docs/screenshots/pothole.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/pothole.html) | [![沙丘与河](docs/screenshots/dunes.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/dunes.html) |
 | **叙尔特塞岛** | **同安湾** |
 | [![叙尔特塞岛](docs/screenshots/surtsey.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/surtsey.html) | [![同安湾](docs/screenshots/tongan.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/tongan.html) |
-| **倒立水母湾** | |
-| [![倒立水母湾](docs/screenshots/keys.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/keys.html) | |
+| **倒立水母湾** | **大棱镜彩泉** |
+| [![倒立水母湾](docs/screenshots/keys.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/keys.html) | [![大棱镜彩泉](docs/screenshots/prism.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/prism.html) |
 | **凑近看：后湾的泥滩** | **凑近看：后湾的玫瑰园** |
 | ![泥滩](docs/screenshots/mudflat.jpg) | ![玫瑰园](docs/screenshots/rose.jpg) |
 
 ## 开始玩
 
-- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 38 MB），十九处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
+- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 38 MB），二十处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
 - **在线玩**：上面的链接，每处 2.5 到 6 MB。
 
 exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabitats`，删掉这个文件夹就从头开始。
 
-## 十九处
+## 二十处
 
 每处 98 米 × 42 米，分成二十一块地。落叶层和树冠是放大了的，真的都不到两米长。
 
@@ -60,6 +60,7 @@ exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabit
 | 叙尔特塞岛 | 冰岛南边海上，1963 年冒出来的火山岛 | 1963 到 2025 年 | 169 | [说明](surtsey/README.md) · [出处](surtsey/DESIGN.md) |
 | 同安湾 | 福建厦门北边的海湾，湾顶红树林到湾口沙滩 | 潮位 | 168 | [说明](tongan/README.md) · [出处](tongan/DESIGN.md) |
 | 倒立水母湾 | 佛罗里达 Key West 一带，红树林和躺满倒立水母的浅湾 | 潮位 | 168 | [说明](keys/README.md) · [出处](keys/DESIGN.md) |
+| 大棱镜彩泉 | 美国黄石公园中途间歇泉盆地，滚烫的泉水和一圈圈彩色的菌席 | 一年 | 168 | [说明](prism/README.md) · [出处](prism/DESIGN.md) |
 
 每条手记的出处写在各处的 `DESIGN.md`；哪些是真的、哪些简化了、哪些是猜的，写在各处的 `README.md`。前六处的 `README.md` 里讲走路、蹲下的操作，是有人在走的老版本；小方块版只有一只手，操作看下面这张表。
 
@@ -83,7 +84,7 @@ exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabit
 
 ```
 npm install
-npm run build        # 打包到 cubes/dist/，十九个网页，双击就能玩，不用联网
+npm run build        # 打包到 cubes/dist/，二十个网页，双击就能玩，不用联网
 npm run build:exe    # 再打包 dist/VoxelHabitats.exe（只能在 Windows 上，第一次会从 NuGet 下载 WebView2 组件）
 npm start            # 边改边看 http://127.0.0.1:8753/fens/
 npm test             # 二十一块地逐块查，每条手记都照做一遍；后面加 -- bog 只跑一处
@@ -103,4 +104,4 @@ npm test             # 二十一块地逐块查，每条手记都照做一遍；
 
 ---
 
-*Nineteen real habitats rebuilt entirely from small cubes: a Belizean mangrove island, a Vermont peat bog, a Slovenian river cave, an East Pacific hydrothermal vent field, Mono Lake, Boston's Back Bay Fens, a whale fall, a Japanese satoyama rice valley, a beaver pond, Smoky Mountains leaf litter, a cloud-forest branch, the Río Tinto, a Georgia salt marsh, an Antarctic dry valley, Utah desert potholes, Canada's Athabasca sand dunes with the braided William River, Surtsey, the Icelandic island born in 1963, Tong'an Bay in Xiamen, China, from mangroves to sand flats, and a mangrove bay near Key West, Florida, carpeted with upside-down jellyfish. You explore with one hand: touch, measure, turn over, wait. 2,902 sourced field notes. Interface in Chinese. WebGL2, MIT.*
+*Twenty real habitats rebuilt entirely from small cubes: a Belizean mangrove island, a Vermont peat bog, a Slovenian river cave, an East Pacific hydrothermal vent field, Mono Lake, Boston's Back Bay Fens, a whale fall, a Japanese satoyama rice valley, a beaver pond, Smoky Mountains leaf litter, a cloud-forest branch, the Río Tinto, a Georgia salt marsh, an Antarctic dry valley, Utah desert potholes, Canada's Athabasca sand dunes with the braided William River, Surtsey, the Icelandic island born in 1963, Tong'an Bay in Xiamen, China, from mangroves to sand flats, a mangrove bay near Key West, Florida, carpeted with upside-down jellyfish, and Grand Prismatic Spring in Yellowstone with its rings of coloured microbial mats. You explore with one hand: touch, measure, turn over, wait. 3,070 sourced field notes. Interface in Chinese. WebGL2, MIT.*
