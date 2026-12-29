@@ -1,4 +1,4 @@
-生境二十一处用到的第三方代码、字体和组件，以及它们的许可全文
+生境二十二处用到的第三方代码、字体和组件，以及它们的许可全文
 Third-party code, fonts and components used by Voxel Habitats, with their full licences
 
 ===============================================================================
@@ -858,7 +858,9 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ===============================================================================
 OpenStreetMap  https://www.openstreetmap.org/copyright
 Fellsmere 公园的池塘和小路形状取自这里，经过缩放和简化（fellsmere/base.js）
-The pond and path outlines in fellsmere/base.js are derived from OpenStreetMap data
+沼东小学校园各处的相对位置也参考了这里，经过缩放和挪动（shoto/）；另外参考了国土地理院的航空照片和高程
+The pond and path outlines in fellsmere/base.js are derived from OpenStreetMap data;
+the relative layout of the school grounds in shoto/ also refers to it
 ===============================================================================
 
 Map data © OpenStreetMap contributors, available under the Open Database License

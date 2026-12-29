@@ -246,7 +246,11 @@ ${NOISE}${WATER}${EDGE}${SPOT}
 float shade1(sampler2D t,mat4 m,vec3 p,float e,float b){ vec3 q=(m*vec4(p,1.)).xyz*.5+.5; if(any(lessThan(q,vec3(.002)))||any(greaterThan(q,vec3(.998)))) return 1.;
   float s=0.; s+=step(q.z-b,textureLod(t,q.xy+vec2(e,e*.4),0.).r); s+=step(q.z-b,textureLod(t,q.xy+vec2(-e*.4,e),0.).r); s+=step(q.z-b,textureLod(t,q.xy+vec2(-e,-e*.4),0.).r); s+=step(q.z-b,textureLod(t,q.xy+vec2(e*.4,-e),0.).r); return s*.25; }
 void main(){
-  int k=int(aS.w*255.+.5), cb=int(aC.a*255.+.5), ch=cb&15; mat3 R=mat3(modelMatrix); vec3 p0=aPos.xyz; int bits=int(aM.x*255.+.5), fc=int(position.z); float ms=uPair<0?length(R[1]):1.; vQ=position.xy; vC=vec3(0); vSoft=0.; vLn=1.;
+  int k=int(aS.w*255.+.5), cb=int(aC.a*255.+.5), ch=cb&15; mat3 R=mat3(modelMatrix); vec3 p0=aPos.xyz; int bits=int(aM.x*255.+.5), fc=int(position.z); float ms=uPair<0?length(R[1]):1.;
+#ifdef SHADOW
+  ms=min(ms,${f1(CFG.cube?.cast ?? 99)});
+#endif
+   vQ=position.xy; vC=vec3(0); vSoft=0.; vLn=1.;
   float sd=fract(sin(dot(aPos.xyz,vec3(12.9898,78.233,37.719)))*43758.5453), sway=aT.w, sz=1.;
   if(k==8){ float s=max(sway,0.); p0=mix(p0*vec3(mix(1.,.30,step(.001,s)),.62,mix(1.,.30,step(.001,s))),p0,uOpen); sz=mix(mix(1.,.6,step(.001,s)),1.,uOpen);
     p0.xz+=vec2(sin(uTime*1.3+atan(aPos.z,aPos.x)*2.),cos(uTime*1.1+atan(aPos.z,aPos.x)*3.))*uWag*s*uOpen; p0+=uBend*s*s; }
@@ -282,7 +286,7 @@ void main(){
   // 潜下去以后，水面以上的不画，人自己除外
   if(uDive>.2+sd*.6&&awash<.5&&P.y>uSea+wv(P.xz)&&k!=6) hide=1.;
   // 挡在人和镜头中间的东西（石拱、船、栈桥）让开一个洞
-  if(uWho.w>0.&&k!=6&&ch!=14&&P.y>uWho.y-mix(.35,.55,uDive)){ vec3 d=P-uWho.xyz; float a=dot(d,uView); if(a>.6&&length(d-uView*a)+sd*.4<uWho.w) hide=1.; }
+  if(uWho.w>0.&&k!=6&&ch!=14&&P.y>uWho.y-mix(.35,.55,uDive)){ vec3 d=P-uWho.xyz; float a=dot(d,uView); if(a>.6&&length(d-uView*a)+sd*.4<uWho.w) hide=1.; }${CFG.cube?.clear?` if(uWho.w>0.&&k==1&&ch!=14&&uDive<.5){ vec3 d=P-uWho.xyz; float a=dot(d,uView); if(a>1.&&length(d-uView*a)<uWho.w*${f1(CFG.cube.clear/.55)}) hide=1.; }`:""}
 #endif
   if(ch==9) vSoft=2.+max(sway,0.); if(ch!=14&&k!=6&&k!=8&&(cutoff(P.xz)||(uTop>0.&&P.y>uTop+sd*.25&&k!=3))) hide=1.;
   // 这个面朝哪边：三条轴各取朝着镜头的那一头。被旁边的方块挡住的面不画

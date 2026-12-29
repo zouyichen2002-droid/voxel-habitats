@@ -10,7 +10,11 @@ swap('float bk=edge(P.xz), fog=max(bk,max(sst(5.,9.5,far)*.7,sst(8.5,12.5,far)))
 swap('`float edge(vec2 p){', '`bool cutoff(vec2 p){ vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071068; return q.x<${f1(U0 + .7)}||q.x>${f1(U1 - .7)}||q.y<${f1(V0 + .7)}||q.y>${f1(V1 - .7)}; } float edge(vec2 p){');
 swap('if(ch==9) vSoft=2.+max(sway,0.);', 'if(ch==9) vSoft=2.+max(sway,0.); if(ch!=14&&k!=6&&k!=8&&(cutoff(P.xz)||(uTop>0.&&P.y>uTop+sd*.25&&k!=3))) hide=1.;');
 swap('uniform float uGrow; uniform vec2 uEye;', 'uniform float uGrow,uTop; uniform vec2 uEye;');
+// 投影子的方块会跟着所在那一格的高矮放大，楼太高时自己把自己遮住。cube.cast 给个上限，不写就照旧
+swap('float ms=uPair<0?length(R[1]):1.;', 'float ms=uPair<0?length(R[1]):1.;\n#ifdef SHADOW\n  ms=min(ms,${f1(CFG.cube?.cast ?? 99)});\n#endif\n  ');
 swap('if(uWho.w>0.&&P.y', 'if(uWho.w>0.&&k!=6&&ch!=14&&P.y'); swap('&&(k!=6||length(P.xz-uWho.xz)>1.1)) hide=1.;', '&&k!=6) hide=1.;');
+// cube.clear：近景镜头前面，草木按画面高的几倍挖空，别的照旧
+swap('if(a>.6&&length(d-uView*a)+sd*.4<uWho.w) hide=1.; }', 'if(a>.6&&length(d-uView*a)+sd*.4<uWho.w) hide=1.; }${CFG.cube?.clear?` if(uWho.w>0.&&k==1&&ch!=14&&uDive<.5){ vec3 d=P-uWho.xyz; float a=dot(d,uView); if(a>1.&&length(d-uView*a)<uWho.w*${f1(CFG.cube.clear/.55)}) hide=1.; }`:""}');
 // 不描边；每一块深浅不同，一眼看得出是一块一块的
 swap('o=vec4(vC*(1.-.30*ln*clamp((vLn-3.)*.16,0.,1.)),1);', 'o=vec4(vC,1);');
 swap('al=max(mix(vec3(g),al,1.+.10*uJoy),0.)*(1.+.24*uJoy); }', 'al=max(mix(vec3(g),al,1.+(k==6?-.12:.08)*uJoy),0.)*(1.+(k==6?.05:.32)*uJoy); if(k<3||k==5) al*=.80+.10*floor(sd*4.99); }');
@@ -113,4 +117,6 @@ swap("else put(...(at && !blocked(...XZ(...at)) ? at : z0.start));", "else { put
 swap('const k = 34 / 150, e = U.uEye.value; sm.position.set(', "const f = C.h > 12 ? 4 : 1, k = 34 / 150 * f, e = U.uEye.value; sm.scale.set(f, 1, f); sm.position.set(");
 swap('snap(p) { if (focus) leave();', 'fly, over, get hand() { return hand; }, snap(p) { if (focus) leave();');
 swap("$('act').hidden = !p || !!going;", "$('act').hidden = !p || !!going || (!focus && C.hT > FARH);"); swap("if (!focus && !going) { const b = poolAt(P.x, P.z, .75); if (b !== near)", "if (!focus && !going) { const b = C.hT > FARH ? null : poolAt(P.x, P.z, .75); if (b !== near)");
+// 近景写了 dry 的，进去时把「在水下」的记号清掉（刚从水底那处直接跳过来时用得上）
+{ const a = 'const [x, z] = XZ(...p.stand); pl.pos.set('; if (s.split(a).length !== 2) throw Error('enter'); s = s.replace(a, 'const [x, z] = XZ(...p.stand); if (p.dry) pl.low = pl.swim = 0; pl.pos.set('); }
 save('main.js');
