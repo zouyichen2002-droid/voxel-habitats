@@ -1,4 +1,4 @@
-生境二十二处用到的第三方代码、字体和组件，以及它们的许可全文
+生境二十三处用到的第三方代码、字体和组件，以及它们的许可全文
 Third-party code, fonts and components used by Voxel Habitats, with their full licences
 
 ===============================================================================

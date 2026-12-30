@@ -1,6 +1,6 @@
-# 生境二十二处 Voxel Habitats
+# 生境二十三处 Voxel Habitats
 
-二十二处真实的地方，全用小方块搭成：红树林、泥炭沼泽、地下河溶洞、深海喷口、莫诺湖、波士顿市中心的沼泽公园，还有鲸落、稻田、河狸塘、落叶层、树冠、酸河、盐沼、南极干谷、沙漠水洼、加拿大北方的沙丘与河、冰岛外海的一座新火山岛、厦门的同安湾、佛罗里达 Key West 躺满倒立水母的红树林浅湾、黄石的大棱镜彩泉、波士顿北边 Malden 的 Fellsmere 公园，和北海道一所泡在水里的圆形废校。先看到整片地，像切下来的一块，再凑近，用手去碰、量、翻、等。没有人，也没有分数和时限。看明白一件事，手记就添上一条，二十二处一共 3406 条。
+二十三处真实的地方，全用小方块搭成：红树林、泥炭沼泽、地下河溶洞、深海喷口、莫诺湖、波士顿市中心的沼泽公园，还有鲸落、稻田、河狸塘、落叶层、树冠、酸河、盐沼、南极干谷、沙漠水洼、加拿大北方的沙丘与河、冰岛外海的一座新火山岛、厦门的同安湾、佛罗里达 Key West 躺满倒立水母的红树林浅湾、黄石的大棱镜彩泉、波士顿北边 Malden 的 Fellsmere 公园、北海道一所泡在水里的圆形废校，和阿拉斯加一条冰川的夏天。先看到整片地，像切下来的一块，再凑近，用手去碰、量、翻、等。没有人，也没有分数和时限。看明白一件事，手记就添上一条，二十三处一共 3450 条。
 
 **在线玩：<https://zouyichen2002-droid.github.io/voxel-habitats/>** · **[下载 Windows 版](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest)**
 
@@ -27,19 +27,21 @@
 | [![倒立水母湾](docs/screenshots/keys.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/keys.html) | [![大棱镜彩泉](docs/screenshots/prism.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/prism.html) |
 | **Fellsmere 公园** | **沼东小学** |
 | [![Fellsmere 公园](docs/screenshots/fellsmere.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/fellsmere.html) | [![沼东小学](docs/screenshots/shoto.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/shoto.html) |
+| **鲁特冰川** | |
+| [![鲁特冰川](docs/screenshots/root.jpg)](https://zouyichen2002-droid.github.io/voxel-habitats/root.html) | |
 | **凑近看：后湾的泥滩** | **凑近看：后湾的玫瑰园** |
 | ![泥滩](docs/screenshots/mudflat.jpg) | ![玫瑰园](docs/screenshots/rose.jpg) |
 
 ## 开始玩
 
-- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 44 MB），二十二处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
-- **在线玩**：上面的链接，每处 2.5 到 6 MB。
+- **Windows 桌面版**：到 [Releases](https://github.com/zouyichen2002-droid/voxel-habitats/releases/latest) 下载 `VoxelHabitats.exe`（约 48 MB），二十三处都在里面。双击就能玩，不用安装，不用联网，F11 全屏。要 Windows 10 或 11。exe 没有数字签名，第一次打开时 Windows 可能提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
+- **在线玩**：上面的链接，每处 2 到 6 MB。
 
 exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabitats`，删掉这个文件夹就从头开始。
 
-## 二十二处
+## 二十三处
 
-每处 98 米 × 42 米，分成二十一块地。落叶层和树冠是放大了的，真的都不到两米长。
+每处 98 米 × 42 米，分成二十一块地（鲁特冰川是一处小的，只有十块能凑近看）。落叶层和树冠是放大了的，真的都不到两米长。
 
 | | 在哪儿 | 滑杆管什么 | 手记 | 资料 |
 | --- | --- | --- | --- | --- |
@@ -65,6 +67,7 @@ exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabit
 | 大棱镜彩泉 | 美国黄石公园中途间歇泉盆地，滚烫的泉水和一圈圈彩色的菌席 | 一年 | 168 | [说明](prism/README.md) · [出处](prism/DESIGN.md) |
 | Fellsmere 公园 | 美国马萨诸塞州 Malden 市的一座小公园，中间是一口筑坝围出来的池塘 | 一年 | 168 | [说明](fellsmere/README.md) · [出处](fellsmere/DESIGN.md) |
 | 沼东小学 | 日本北海道美唄市山里的一座圆形小学，1974 年关门，一楼泡在水里 | 一年 | 168 | [说明](shoto/README.md) · [出处](shoto/DESIGN.md) |
+| 鲁特冰川 | 美国阿拉斯加的一条冰川，夏天的冰面，一群会自己挪的苔藓球 | 夏天的六十天 | 44 | [说明和出处](root/README.md) |
 
 每条手记的出处写在各处的 `DESIGN.md`；哪些是真的、哪些简化了、哪些是猜的，写在各处的 `README.md`。前六处的 `README.md` 里讲走路、蹲下的操作，是有人在走的老版本；小方块版只有一只手，操作看下面这张表。
 
@@ -88,7 +91,7 @@ exe 和在线版的进度各存各的。exe 的存在 `%LOCALAPPDATA%\VoxelHabit
 
 ```
 npm install
-npm run build        # 打包到 cubes/dist/，二十二个网页，双击就能玩，不用联网
+npm run build        # 打包到 cubes/dist/，二十三个网页，双击就能玩，不用联网
 npm run build:exe    # 再打包 dist/VoxelHabitats.exe（只能在 Windows 上，第一次会从 NuGet 下载 WebView2 组件）
 npm start            # 边改边看 http://127.0.0.1:8753/fens/
 npm test             # 二十一块地逐块查，每条手记都照做一遍；后面加 -- bog 只跑一处
@@ -108,4 +111,4 @@ npm test             # 二十一块地逐块查，每条手记都照做一遍；
 
 ---
 
-*Twenty-two real habitats rebuilt entirely from small cubes: a Belizean mangrove island, a Vermont peat bog, a Slovenian river cave, an East Pacific hydrothermal vent field, Mono Lake, Boston's Back Bay Fens, a whale fall, a Japanese satoyama rice valley, a beaver pond, Smoky Mountains leaf litter, a cloud-forest branch, the Río Tinto, a Georgia salt marsh, an Antarctic dry valley, Utah desert potholes, Canada's Athabasca sand dunes with the braided William River, Surtsey, the Icelandic island born in 1963, Tong'an Bay in Xiamen, China, from mangroves to sand flats, a mangrove bay near Key West, Florida, carpeted with upside-down jellyfish, Grand Prismatic Spring in Yellowstone with its rings of coloured microbial mats, Fellsmere Park, a small pond park in Malden, Massachusetts, and an abandoned round schoolhouse standing in water in Bibai, Hokkaido. You explore with one hand: touch, measure, turn over, wait. 3,406 sourced field notes. Interface in Chinese. WebGL2, MIT.*
+*Twenty-three real habitats rebuilt entirely from small cubes: a Belizean mangrove island, a Vermont peat bog, a Slovenian river cave, an East Pacific hydrothermal vent field, Mono Lake, Boston's Back Bay Fens, a whale fall, a Japanese satoyama rice valley, a beaver pond, Smoky Mountains leaf litter, a cloud-forest branch, the Río Tinto, a Georgia salt marsh, an Antarctic dry valley, Utah desert potholes, Canada's Athabasca sand dunes with the braided William River, Surtsey, the Icelandic island born in 1963, Tong'an Bay in Xiamen, China, from mangroves to sand flats, a mangrove bay near Key West, Florida, carpeted with upside-down jellyfish, Grand Prismatic Spring in Yellowstone with its rings of coloured microbial mats, Fellsmere Park, a small pond park in Malden, Massachusetts, an abandoned round schoolhouse standing in water in Bibai, Hokkaido, and the summer surface of Root Glacier, Alaska, with its wandering moss balls. You explore with one hand: touch, measure, turn over, wait. 3,450 sourced field notes. Interface in Chinese. WebGL2, MIT.*

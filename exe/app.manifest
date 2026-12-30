@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- VoxelHabitats: runs as the current user, sharp on high-DPI screens (per-monitor), Windows 10/11 -->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="1.8.0.0" name="VoxelHabitats.app"/>
+  <assemblyIdentity version="1.9.0.0" name="VoxelHabitats.app"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
